@@ -182,11 +182,11 @@
       gap: 8px;
     }
 
-    .brand-block { min-width: 0; }
+    .brand-block { min-width: 0; overflow: hidden; }
 
     .topbar h1 {
       margin: 0;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -195,21 +195,23 @@
 
     .topbar p {
       margin: 1px 0 0;
-      font-size: 11px;
+      font-size: 10.5px;
       opacity: 0.84;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .swatch-strip {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .swatch-btn {
-      width: 21px;
-      height: 21px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       border: 2px solid var(--border);
       cursor: pointer;
@@ -218,7 +220,7 @@
     }
 
     .swatch-btn.active {
-      transform: scale(1.16);
+      transform: scale(1.14);
       border-color: var(--topbar-text);
       box-shadow: 0 0 0 2px var(--primary);
     }
@@ -408,61 +410,108 @@
       color: var(--muted);
     }
 
-    .forms-panel {
-      background: var(--teal-soft);
-      border: 1px solid var(--teal-border);
+    .gf-main-btn {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 14.5px;
+      margin-bottom: 10px;
+    }
+
+    .code-recognize-row {
+      display: flex;
+      gap: 7px;
+      align-items: stretch;
+      margin-bottom: 10px;
+    }
+
+    .code-recognize-row input {
+      flex: 1;
+      min-width: 0;
+      font-size: 12.5px;
+      padding: 9px 10px;
+    }
+
+    .code-recognize-row .btn {
+      width: auto;
+      white-space: nowrap;
+      padding: 9px 14px;
+    }
+
+    .exam-ready-box {
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
       border-radius: 12px;
       padding: 11px;
       margin-bottom: 12px;
     }
 
-    .forms-panel-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--teal-text);
-      margin: 0 0 8px;
+    .exam-ready-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--success-text);
+      margin-bottom: 6px;
+    }
+
+    .code-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--success-border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      direction: ltr;
+    }
+
+    .exam-ready-url {
+      font-size: 12px;
+      color: var(--text);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      direction: ltr;
+      text-align: left;
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+
+    .ready-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .setup-box {
+      background: var(--soft);
+      border: 1px dashed var(--teal-border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+
+    .setup-box p {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
     }
 
     .script-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .script-box {
-      width: 100%;
-      min-height: 110px;
-      max-height: 200px;
-      margin-top: 6px;
-      direction: ltr;
-      text-align: left;
-      font-family: monospace;
-      font-size: 11.5px;
-      background: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px;
-    }
-
-    .link-box-wrap {
-      margin-top: 9px;
-      padding-top: 9px;
-      border-top: 1px dashed var(--teal-border);
-    }
-
-    .link-box-wrap label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--teal-text);
-      margin-bottom: 5px;
+      margin-top: 8px;
     }
 
     .link-actions {
@@ -840,13 +889,10 @@
         </div>
       </div>
 
-      <!-- Generated Exam Card with Script Generator RIGHT NEXT TO TITLE -->
+      <!-- Generated Exam Card: ONE clean Google Form button + smart short-code link box -->
       <div id="resultCard" class="card hidden">
         <div class="exam-title-row">
           <h2 id="resTitle"></h2>
-          <button type="button" class="btn btn-teal btn-sm" onclick="generateAndCopyFormScript(true)">
-            توليد سكربت Form
-          </button>
         </div>
 
         <div class="meta-line">
@@ -855,40 +901,41 @@
           <span class="pill speed-pill hidden" id="resTimePill"></span>
         </div>
 
-        <!-- Ready Google Form Converter + Link Slot right at the top! -->
-        <div class="forms-panel">
-          <div class="forms-panel-title">
-            <span>تحويل هذا الامتحان إلى Google Form</span>
-          </div>
+        <!-- ONE single button to convert exam into a Google Form -->
+        <button type="button" id="convertFormBtn" class="btn btn-teal gf-main-btn" onclick="convertExamToGoogleForm()">
+          تحويل إلى Google Form
+        </button>
 
+        <!-- Shown ONLY after a Google Form is created or recognized -->
+        <div id="examLinkReadyBox" class="exam-ready-box hidden">
+          <div class="exam-ready-head">
+            <span>✓ رابط امتحان Google Form جاهز</span>
+            <button type="button" id="examCodeBadge" class="code-chip hidden" onclick="copyCurrentExamCode()" title="نسخ الكود"></button>
+          </div>
+          <div id="examReadyUrlText" class="exam-ready-url"></div>
+          <div class="ready-actions">
+            <button type="button" class="btn btn-teal btn-sm" style="width:100%;" onclick="openCurrentExamLink()">فتح</button>
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="copyCurrentExamLink()">نسخ الرابط</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="shareCurrentExamLink()">مشاركة</button>
+          </div>
+        </div>
+
+        <!-- Smart short-code / URL recognizer: turns any short Form code or link into a clean exam link -->
+        <div class="code-recognize-row">
+          <input id="examCodeInput" type="text" dir="ltr" placeholder="كود الفورم أو رابطه (forms.gle / 1FAIpQL...)" oninput="autoCheckFormCodeInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyExamCodeInput();}" />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="applyExamCodeInput()">تعرّف</button>
+        </div>
+
+        <!-- Collapsible one-time setup box (only shown if Web App URL is not linked yet) -->
+        <div id="formSetupBox" class="setup-box hidden">
+          <p><strong>ربط لمرة واحدة فقط:</strong> ألصق كود نشر Google Apps Script (<code>AKfycb...</code>) أو رابط <code>/exec</code> عشان الزر يحوّل الامتحان تلقائياً لرابط جوجل فورم.</p>
+          <div class="code-recognize-row" style="margin-bottom:6px;">
+            <input id="quickSetupUrlInput" type="text" dir="ltr" placeholder="AKfycb... أو https://script.google.com/.../exec" />
+            <button type="button" class="btn btn-success btn-sm" onclick="saveSetupAndConvert()">ربط وتحويل</button>
+          </div>
           <div class="script-actions">
-            <button type="button" class="btn btn-teal btn-sm" style="width:100%;" onclick="generateAndCopyFormScript(true)">
-              نسخ سكربت جاهز
-            </button>
-            <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="openUrlExternal('https://script.google.com/home/start')">
-              فتح Apps Script
-            </button>
-          </div>
-
-          <button type="button" id="autoCreateBtn" class="btn btn-success btn-sm" style="width:100%;margin-bottom:6px;" onclick="autoCreateFormViaWebApp()">
-            إنشاء Google Form تلقائياً (إن كان لديك رابط Web App)
-          </button>
-
-          <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="toggleScriptPreview()">
-            إظهار / إخفاء كود السكربت الجاهز
-          </button>
-
-          <textarea id="scriptPreviewBox" class="script-box hidden" readonly></textarea>
-
-          <div class="link-box-wrap">
-            <label for="examFormLinkInput">مكان رابط Google Form الجاهز لهذا الامتحان</label>
-            <input id="examFormLinkInput" type="url" dir="ltr" placeholder="الصق رابط forms.gle أو docs.google.com/forms هنا..." />
-            <div class="link-actions">
-              <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="saveCurrentExamLink()">حفظ</button>
-              <button type="button" class="btn btn-teal btn-sm" style="width:100%;" onclick="openCurrentExamLink()">فتح</button>
-              <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="copyCurrentExamLink()">نسخ</button>
-              <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="shareCurrentExamLink()">مشاركة</button>
-            </div>
+            <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="copyMiniWebAppCode()">نسخ كود الربط</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="openUrlExternal('https://script.google.com/home/start')">فتح Apps Script</button>
           </div>
         </div>
 
@@ -905,38 +952,38 @@
     <section id="tab-forms" class="hidden">
       <div class="card">
         <h2>روابط امتحانات Google Forms المحفوظة</h2>
-        <p class="sub">أضف أو احفظ أي رابط جوجل فورم للوصول السريع ومشاركته مع الطلاب من داخل التطبيق.</p>
+        <p class="sub">ألصق كود الفورم الصغير أو رابطه الكامل — التطبيق يتعرّف عليه تلقائياً ويحفظ رابط الامتحان فقط.</p>
 
         <div class="field">
           <label for="newLinkTitle">عنوان الامتحان</label>
           <input id="newLinkTitle" type="text" placeholder="مثال: امتحان تاريخ الأردن 2025" />
         </div>
         <div class="field">
-          <label for="newLinkUrl">رابط Google Form</label>
-          <input id="newLinkUrl" type="url" dir="ltr" placeholder="https://forms.gle/..." />
+          <label for="newLinkUrl">كود أو رابط Google Form</label>
+          <input id="newLinkUrl" type="text" dir="ltr" placeholder="forms.gle/... أو 1FAIpQL... أو الرابط الكامل" />
         </div>
-        <button type="button" class="btn btn-teal" onclick="addManualFormLink()">حفظ الرابط في التطبيق</button>
+        <button type="button" class="btn btn-teal" onclick="addManualFormLink()">تعرّف وحفظ رابط الامتحان</button>
 
         <div id="savedFormsList" style="margin-top:12px;"></div>
       </div>
 
       <div class="card">
-        <h2>ربط Google Apps Script Web App (اختياري)</h2>
-        <p class="sub">إذا نشرت ملف <strong>Code.gs</strong> كـ Web App، ضع رابطه هنا لتشغيل الإنشاء التلقائي داخل التطبيق.</p>
+        <h2>ربط Google Apps Script (مرة واحدة)</h2>
+        <p class="sub">ألصق كود النشر الصغير (<code>AKfycb...</code>) أو رابط <code>/exec</code> لتفعيل زر <strong>تحويل إلى Google Form</strong> التلقائي. (اختر الصلاحية <strong>Anyone / أي شخص</strong> عند النشر).</p>
 
         <div class="field">
-          <label for="webAppUrlInput">رابط Google Apps Script Web App</label>
-          <input id="webAppUrlInput" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
+          <label for="webAppUrlInput">كود النشر أو رابط Web App</label>
+          <input id="webAppUrlInput" type="text" dir="ltr" placeholder="AKfycb... أو https://script.google.com/macros/s/.../exec" />
         </div>
 
         <div class="script-actions">
-          <button type="button" class="btn btn-teal btn-sm" style="width:100%;" onclick="launchWebApp()">فتح داخل التطبيق</button>
-          <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="saveOnlyUrl()">حفظ الرابط</button>
+          <button type="button" class="btn btn-teal btn-sm" style="width:100%;" onclick="saveOnlyUrl()">حفظ الربط</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="copyMiniWebAppCode()">نسخ كود الربط</button>
         </div>
 
         <div class="actions-row">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="openUrlExternal('https://script.google.com')">فتح Apps Script</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="openUrlExternal('https://aistudio.google.com/api-keys')">مفاتيح AI Studio</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="launchWebApp()">فتح Apps Script Web App</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openUrlExternal('https://script.google.com/home/start')">إنشاء مشروع Apps Script</button>
         </div>
       </div>
     </section>
@@ -1129,25 +1176,45 @@
       toast('تم حفظ مفتاح Gemini API!');
     }
 
+    function parseWebAppInput(raw) {
+      var s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+(\/exec|\/dev)?/i.test(s)) {
+        return s.replace(/\/dev(\?.*)?$/i, '/exec').replace(/\?.*$/, '');
+      }
+      if (/^https:\/\/script\.google\.com\//i.test(s)) {
+        return s;
+      }
+      var m = s.match(/\b(AKfycb[A-Za-z0-9_-]{20,})\b/);
+      if (m) {
+        return 'https://script.google.com/macros/s/' + m[1] + '/exec';
+      }
+      return '';
+    }
+
     function saveOnlyUrl() {
-      var url = document.getElementById('webAppUrlInput').value.trim();
-      if (!url.startsWith('https://')) {
-        toast('يجب أن يبدأ الرابط بـ https://');
+      var url = parseWebAppInput(document.getElementById('webAppUrlInput').value);
+      if (!url) {
+        toast('ألصق كود النشر (AKfycb...) أو رابط Apps Script /exec الصحيح.');
         return;
       }
+      document.getElementById('webAppUrlInput').value = url;
       localStorage.setItem(LS_URL, url);
       if (window.AndroidBridge && AndroidBridge.saveWebAppUrl) {
         AndroidBridge.saveWebAppUrl(url);
       }
-      toast('تم حفظ رابط Web App!');
+      var setupBox = document.getElementById('formSetupBox');
+      if (setupBox) setupBox.classList.add('hidden');
+      toast('تم حفظ ربط Google Forms بنجاح!');
     }
 
     function launchWebApp() {
-      var url = document.getElementById('webAppUrlInput').value.trim();
-      if (!url.startsWith('https://')) {
-        toast('الصق رابط Google Apps Script Web App الصحيح أولاً.');
+      var url = parseWebAppInput(document.getElementById('webAppUrlInput').value);
+      if (!url) {
+        toast('ألصق كود النشر (AKfycb...) أو رابط Google Apps Script الصحيح أولاً.');
         return;
       }
+      document.getElementById('webAppUrlInput').value = url;
       localStorage.setItem(LS_URL, url);
       if (window.AndroidBridge && AndroidBridge.openWebApp) {
         AndroidBridge.openWebApp(url);
@@ -1689,8 +1756,7 @@
       document.getElementById('resCountPill').textContent = '0 / ' + count;
       document.getElementById('resModelPill').textContent = model;
       resTimePill.classList.add('hidden');
-      document.getElementById('examFormLinkInput').value = '';
-      document.getElementById('scriptPreviewBox').value = '';
+      resetExamFormUI();
       document.getElementById('resList').innerHTML = '';
 
       function handleTitle(t) {
@@ -1775,11 +1841,6 @@
           resTimePill.textContent = '⚡ ' + elapsed + ' ث';
           resTimePill.classList.remove('hidden');
 
-          var previewBox = document.getElementById('scriptPreviewBox');
-          if (!previewBox.classList.contains('hidden')) {
-            previewBox.value = buildGoogleFormScript(liveExam);
-          }
-
           if (abortedByUser) {
             toast('تم الإيقاف — حُفظ ' + formatArabicCount(liveExam.questions.length) + ' جاهزة.');
           } else if (errors.length > 0) {
@@ -1850,9 +1911,11 @@
         resTimePill.classList.add('hidden');
       }
 
-      document.getElementById('examFormLinkInput').value = exam.formUrl || '';
-      var previewBox = document.getElementById('scriptPreviewBox');
-      previewBox.value = previewBox.classList.contains('hidden') ? '' : buildGoogleFormScript(exam);
+      if (exam.formUrl) {
+        showExamLinkCard(exam.formUrl, exam.formCode || extractShortFormCode(exam.formUrl, exam.formId), true);
+      } else {
+        resetExamFormUI();
+      }
 
       var list = document.getElementById('resList');
       list.innerHTML = '';
@@ -1861,116 +1924,252 @@
       });
     }
 
-    /* ====== ONE-SHOT GOOGLE APPS SCRIPT GENERATOR FOR THE GENERATED EXAM ====== */
-    function buildGoogleFormScript(exam) {
-      var safeExam = {
-        title: String(exam.title || 'امتحان إلكتروني'),
-        description: String(exam.description || ''),
-        questions: (exam.questions || []).map(function(q) {
-          return {
-            question: String(q.question || ''),
-            options: Array.isArray(q.options) ? q.options.map(String) : [],
-            correctIndex: Number(q.correctIndex) || 0,
-            explanation: String(q.explanation || ''),
-            points: Number(q.points) || 2
-          };
-        })
-      };
-      var jsonLiteral = JSON.stringify(safeExam, null, 2);
-
-      return [
-        'function createExamForm() {',
-        '  var exam = ' + jsonLiteral + ';',
-        '',
-        '  var form = FormApp.create(exam.title);',
-        '  form.setIsQuiz(true);',
-        '  if (exam.description) form.setDescription(exam.description);',
-        '  form.setProgressBar(true);',
-        '  form.setShowLinkToRespondAgain(false);',
-        '  form.setConfirmationMessage("شكراً لك! تم استلام إجاباتك بنجاح.");',
-        '',
-        '  // بيانات الطالب',
-        '  form.addTextItem().setTitle("الاسم الرباعي للطالب").setRequired(true);',
-        '  form.addPageBreakItem().setTitle("أسئلة الامتحان");',
-        '',
-        '  exam.questions.forEach(function(q) {',
-        '    if (!q.question || !q.options || q.options.length < 2) return;',
-        '    var item = form.addMultipleChoiceItem();',
-        '    item.setTitle(q.question).setRequired(true).setPoints(q.points || 2);',
-        '    var choices = q.options.map(function(opt, idx) {',
-        '      return item.createChoice(opt, idx === q.correctIndex);',
-        '    });',
-        '    item.setChoices(choices);',
-        '    if (q.explanation) {',
-        '      var fb = FormApp.createFeedback().setText(q.explanation).build();',
-        '      item.setFeedbackForCorrect(fb);',
-        '      item.setFeedbackForIncorrect(fb);',
-        '    }',
-        '  });',
-        '',
-        '  var ss = SpreadsheetApp.create("نتائج - " + exam.title);',
-        '  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());',
-        '',
-        '  var studentUrl = form.getPublishedUrl();',
-        '  try { studentUrl = form.shortenFormUrl(studentUrl); } catch (e) {}',
-        '',
-        '  Logger.log("===== رابط الطلاب =====");',
-        '  Logger.log(studentUrl);',
-        '  Logger.log("===== رابط التعديل =====");',
-        '  Logger.log(form.getEditUrl());',
-        '  Logger.log("===== جدول النتائج =====");',
-        '  Logger.log(ss.getUrl());',
-        '}'
-      ].join('\n');
+    /* ====== SMART GOOGLE FORM SHORT-CODE & LINK RECOGNIZER ====== */
+    function extractShortFormCode(url, formId) {
+      var u = String(url || '').trim();
+      var mg = u.match(/forms\.gle\/([A-Za-z0-9_-]+)/i);
+      if (mg) return mg[1];
+      var me = u.match(/docs\.google\.com\/forms\/d\/e\/([A-Za-z0-9_-]+)/i);
+      if (me) return me[1].length > 16 ? (me[1].slice(0, 12) + '…') : me[1];
+      var md = u.match(/docs\.google\.com\/forms\/d\/([A-Za-z0-9_-]+)/i);
+      if (md) return md[1].length > 16 ? (md[1].slice(0, 12) + '…') : md[1];
+      if (formId) {
+        var fid = String(formId).trim();
+        return fid.length > 16 ? (fid.slice(0, 12) + '…') : fid;
+      }
+      return '';
     }
 
-    function generateAndCopyFormScript(reveal) {
+    function parseGoogleFormInput(raw) {
+      var s = String(raw || '').trim();
+      if (!s) return null;
+
+      // 1) Apps Script short deployment code or /exec link
+      var webApp = parseWebAppInput(s);
+      if (webApp) {
+        return { kind: 'webapp', url: webApp, code: '' };
+      }
+
+      // 2) Reject raw JS function paste cleanly
+      if (/^\s*function\s+\w+\s*\(/i.test(s)) {
+        return { kind: 'script' };
+      }
+
+      // 3) forms.gle short URL (with or without https://)
+      var gle = s.match(/(?:https?:\/\/)?forms\.gle\/([A-Za-z0-9_-]{4,})/i);
+      if (gle) {
+        return { kind: 'form', url: 'https://forms.gle/' + gle[1], code: gle[1] };
+      }
+
+      // 4) Full docs.google.com/forms/d/e/<ID>/...
+      var pub = s.match(/docs\.google\.com\/forms\/d\/e\/([A-Za-z0-9_-]{10,})/i);
+      if (pub) {
+        return {
+          kind: 'form',
+          url: 'https://docs.google.com/forms/d/e/' + pub[1] + '/viewform',
+          code: pub[1]
+        };
+      }
+
+      // 5) docs.google.com/forms/d/<ID>/edit or viewform -> always return clean exam link
+      var doc = s.match(/docs\.google\.com\/forms\/d\/([A-Za-z0-9_-]{10,})/i);
+      if (doc) {
+        return {
+          kind: 'form',
+          url: 'https://docs.google.com/forms/d/' + doc[1] + '/viewform',
+          code: doc[1]
+        };
+      }
+
+      // 6) Raw published Form ID starting with 1FAIpQL
+      var publishedId = s.match(/^(1FAIpQL[A-Za-z0-9_-]{10,})$/);
+      if (publishedId) {
+        return {
+          kind: 'form',
+          url: 'https://docs.google.com/forms/d/e/' + publishedId[1] + '/viewform',
+          code: publishedId[1]
+        };
+      }
+
+      // 7) Raw Drive Form ID (25+ chars) -> docs.google.com/forms/d/<ID>/viewform
+      if (/^[A-Za-z0-9_-]{25,80}$/.test(s) && s.indexOf('AKfycb') !== 0) {
+        return {
+          kind: 'form',
+          url: 'https://docs.google.com/forms/d/' + s + '/viewform',
+          code: s
+        };
+      }
+
+      // 8) Raw short forms.gle slug (10..24 chars alphanumeric)
+      if (/^[A-Za-z0-9_-]{10,24}$/.test(s) && s.indexOf('AKfycb') !== 0) {
+        return {
+          kind: 'form',
+          url: 'https://forms.gle/' + s,
+          code: s
+        };
+      }
+
+      // 9) Any other https:// Google Form URL fallback
+      if (/^https:\/\/.*google\.com\/.*forms/i.test(s)) {
+        return { kind: 'form', url: s.split('#')[0], code: extractShortFormCode(s) };
+      }
+
+      return null;
+    }
+
+    function resetExamFormUI() {
+      var box = document.getElementById('examLinkReadyBox');
+      if (box) box.classList.add('hidden');
+      var badge = document.getElementById('examCodeBadge');
+      if (badge) { badge.classList.add('hidden'); badge.textContent = ''; }
+      var urlEl = document.getElementById('examReadyUrlText');
+      if (urlEl) urlEl.textContent = '';
+      var inp = document.getElementById('examCodeInput');
+      if (inp) inp.value = '';
+      var setup = document.getElementById('formSetupBox');
+      if (setup) setup.classList.add('hidden');
+    }
+
+    function showExamLinkCard(url, code, skipSave) {
+      if (!url) return;
+      var shortCode = code ? (String(code).length > 16 ? String(code).slice(0, 12) + '…' : String(code)) : extractShortFormCode(url);
+
+      document.getElementById('examReadyUrlText').textContent = url;
+      var badge = document.getElementById('examCodeBadge');
+      if (shortCode) {
+        badge.textContent = 'كود: ' + shortCode;
+        badge.setAttribute('data-full-code', code || shortCode);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      document.getElementById('examLinkReadyBox').classList.remove('hidden');
+      document.getElementById('formSetupBox').classList.add('hidden');
+
+      if (lastExam) {
+        lastExam.formUrl = url;
+        if (code) lastExam.formCode = code;
+        localStorage.setItem(LS_LAST_EXAM, JSON.stringify(lastExam));
+      }
+
+      if (!skipSave) {
+        var title = (lastExam && lastExam.title) || 'امتحان Google Form';
+        var list = getSavedForms().filter(function(item) { return item.url !== url; });
+        list.unshift({
+          id: String(Date.now()),
+          title: title,
+          url: url,
+          code: shortCode || '',
+          createdAt: new Date().toISOString()
+        });
+        saveFormsList(list.slice(0, 40));
+      }
+    }
+
+    var codeAutoTimer = null;
+    function autoCheckFormCodeInput() {
+      clearTimeout(codeAutoTimer);
+      var raw = document.getElementById('examCodeInput').value.trim();
+      if (!raw || raw.length < 10) return;
+      var parsed = parseGoogleFormInput(raw);
+      if (parsed && (parsed.kind === 'form' || parsed.kind === 'webapp')) {
+        // Auto-recognize immediately when a clear Form link/ID or AKfycb code is pasted
+        if (
+          raw.indexOf('forms.gle/') !== -1 ||
+          raw.indexOf('docs.google.com/forms/') !== -1 ||
+          raw.indexOf('1FAIpQL') === 0 ||
+          raw.indexOf('AKfycb') === 0 ||
+          raw.indexOf('script.google.com/macros/s/') !== -1
+        ) {
+          codeAutoTimer = setTimeout(applyExamCodeInput, 180);
+        }
+      }
+    }
+
+    function applyExamCodeInput() {
+      var inp = document.getElementById('examCodeInput');
+      var parsed = parseGoogleFormInput(inp.value);
+      if (!parsed) {
+        toast('أدخل كود Google Form (مثل 1FAIpQL... أو forms.gle/...) أو كود الربط AKfycb...');
+        return;
+      }
+      if (parsed.kind === 'script') {
+        toast('هذا كود برمجي وليس رابط فورم — اضغط "تحويل إلى Google Form" في الأعلى.');
+        inp.value = '';
+        return;
+      }
+      if (parsed.kind === 'webapp') {
+        localStorage.setItem(LS_URL, parsed.url);
+        document.getElementById('webAppUrlInput').value = parsed.url;
+        if (window.AndroidBridge && AndroidBridge.saveWebAppUrl) {
+          AndroidBridge.saveWebAppUrl(parsed.url);
+        }
+        inp.value = '';
+        document.getElementById('formSetupBox').classList.add('hidden');
+        toast('تم التعرّف على كود الربط! اضغط "تحويل إلى Google Form".');
+        return;
+      }
+      inp.value = '';
+      showExamLinkCard(parsed.url, parsed.code, false);
+      toast('✓ تم التعرّف على Google Form وحفظ رابط الامتحان!');
+    }
+
+    /* ====== ONE-BUTTON CONVERT EXAM TO GOOGLE FORM ====== */
+    function getSavedWebAppUrl() {
+      var fromInput = document.getElementById('webAppUrlInput') ? document.getElementById('webAppUrlInput').value : '';
+      var raw = fromInput || localStorage.getItem(LS_URL) ||
+        ((window.AndroidBridge && AndroidBridge.getWebAppUrl) ? AndroidBridge.getWebAppUrl() : '');
+      return parseWebAppInput(raw);
+    }
+
+    function saveSetupAndConvert() {
+      var raw = document.getElementById('quickSetupUrlInput').value;
+      var url = parseWebAppInput(raw);
+      if (!url) {
+        toast('ألصق كود النشر الصحيح (يبدأ بـ AKfycb...) أو رابط /exec.');
+        return;
+      }
+      localStorage.setItem(LS_URL, url);
+      document.getElementById('webAppUrlInput').value = url;
+      if (window.AndroidBridge && AndroidBridge.saveWebAppUrl) {
+        AndroidBridge.saveWebAppUrl(url);
+      }
+      document.getElementById('formSetupBox').classList.add('hidden');
+      convertExamToGoogleForm();
+    }
+
+    function convertExamToGoogleForm() {
       if (!lastExam || !Array.isArray(lastExam.questions) || !lastExam.questions.length) {
-        toast('ولّد امتحاناً أولاً!');
+        toast('ولّد الأسئلة أولاً!');
         return;
       }
-      var code = buildGoogleFormScript(lastExam);
-      var box = document.getElementById('scriptPreviewBox');
-      box.value = code;
-      if (reveal) box.classList.remove('hidden');
 
-      copyRawText(code, 'تم توليد ونسخ سكربت Google Form! الصقه في script.google.com وشغّله.');
-    }
-
-    function toggleScriptPreview() {
-      var box = document.getElementById('scriptPreviewBox');
-      if (!box.value && lastExam) box.value = buildGoogleFormScript(lastExam);
-      box.classList.toggle('hidden');
-    }
-
-    function autoCreateFormViaWebApp() {
-      if (!lastExam || !lastExam.questions || !lastExam.questions.length) {
-        toast('ولّد امتحاناً أولاً!');
+      var webAppUrl = getSavedWebAppUrl();
+      if (!webAppUrl) {
+        var setup = document.getElementById('formSetupBox');
+        setup.classList.toggle('hidden');
+        toast('اربط كود Apps Script مرة واحدة فقط لتفعيل التحويل التلقائي.');
         return;
       }
-      var webAppUrl = (document.getElementById('webAppUrlInput').value || localStorage.getItem(LS_URL) || '').trim();
-      if (!webAppUrl.startsWith('https://')) {
-        toast('ضع رابط Apps Script Web App في تبويب Google Forms، أو اضغط "نسخ سكربت جاهز".');
-        return;
-      }
-      var btn = document.getElementById('autoCreateBtn');
+
+      var btn = document.getElementById('convertFormBtn');
       btn.disabled = true;
-      btn.textContent = 'جارٍ إنشاء Google Form...';
+      btn.textContent = 'جارٍ التحويل إلى Google Form...';
 
       var payload = {
         action: 'createForm',
         exam: {
-          title: lastExam.title,
+          title: lastExam.title || 'امتحان إلكتروني',
           description: lastExam.description || '',
           model: lastExam.model || '',
-          questions: (lastExam.questions || []).map(function(q) {
+          questions: lastExam.questions.map(function(q) {
             return {
               type: 'MULTIPLE_CHOICE',
               question: q.question,
               options: q.options || [],
               correctIndices: [Number(q.correctIndex) || 0],
               explanation: q.explanation || '',
-              points: 2
+              points: Number(q.points) || 2
             };
           })
         },
@@ -1984,25 +2183,76 @@
       fetch(webAppUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        redirect: 'follow'
       })
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
+      .then(function(res) { return res.text(); })
+      .then(function(text) {
+        var data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error('تأكد عند نشر Web App من اختيار الصلاحية: Anyone (أي شخص).');
+        }
         if (!data || !data.ok || !data.result) {
-          throw new Error((data && data.error) || 'تأكد من نشر Code.gs المحدّث كـ Web App.');
+          throw new Error((data && data.error) || 'تعذر إنشاء نموذج Google Form.');
         }
         var url = data.result.shortUrl || data.result.publishedUrl;
-        document.getElementById('examFormLinkInput').value = url;
-        saveCurrentExamLink(true);
-        toast('تم إنشاء Google Form وحفظ رابطه تلقائياً!');
+        var code = extractShortFormCode(url, data.result.id);
+        if (lastExam) {
+          lastExam.formId = data.result.id || '';
+        }
+        showExamLinkCard(url, code, false);
+        toast('✓ جاهز! تم إنشاء Google Form وظهور رابط الامتحان.');
       })
-      .catch(function() {
-        toast('تعذر الإنشاء التلقائي — استخدم زر "نسخ سكربت جاهز" ثم افتح Apps Script.');
+      .catch(function(err) {
+        toast('خطأ: ' + (err.message || 'تأكد من كود الربط والإنترنت.'));
+        document.getElementById('formSetupBox').classList.remove('hidden');
       })
       .finally(function() {
         btn.disabled = false;
-        btn.textContent = 'إنشاء Google Form تلقائياً (إن كان لديك رابط Web App)';
+        btn.textContent = 'تحويل إلى Google Form';
       });
+    }
+
+    function copyMiniWebAppCode() {
+      var code = [
+        'function doPost(e) {',
+        '  try {',
+        '    var body = JSON.parse((e && e.postData && e.postData.contents) || "{}");',
+        '    if (body.action !== "createForm" || !body.exam) {',
+        '      return out_({ ok: false, error: "طلب غير مدعوم" });',
+        '    }',
+        '    var exam = body.exam;',
+        '    var form = FormApp.create(String(exam.title || "امتحان إلكتروني"));',
+        '    form.setIsQuiz(true);',
+        '    if (exam.description) form.setDescription(String(exam.description));',
+        '    form.setProgressBar(true);',
+        '    form.setShowLinkToRespondAgain(false);',
+        '    form.addTextItem().setTitle("اسم الطالب").setRequired(true);',
+        '    form.addPageBreakItem().setTitle("الأسئلة");',
+        '    (exam.questions || []).forEach(function(q) {',
+        '      var opts = Array.isArray(q.options) ? q.options.filter(Boolean) : [];',
+        '      if (!q.question || opts.length < 2) return;',
+        '      var item = form.addMultipleChoiceItem();',
+        '      item.setTitle(String(q.question)).setRequired(true).setPoints(Number(q.points) || 2);',
+        '      var cIdx = (q.correctIndices && Number(q.correctIndices[0])) || 0;',
+        '      if (cIdx < 0 || cIdx >= opts.length) cIdx = 0;',
+        '      item.setChoices(opts.map(function(o, i) { return item.createChoice(String(o), i === cIdx); }));',
+        '    });',
+        '    var pub = form.getPublishedUrl();',
+        '    var shortUrl = pub;',
+        '    try { shortUrl = form.shortenFormUrl(pub); } catch (err) {}',
+        '    return out_({ ok: true, result: { id: form.getId(), publishedUrl: pub, shortUrl: shortUrl } });',
+        '  } catch (err) {',
+        '    return out_({ ok: false, error: err.message || String(err) });',
+        '  }',
+        '}',
+        'function out_(obj) {',
+        '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
+        '}'
+      ].join('\n');
+      copyRawText(code, 'تم نسخ كود الربط! الصقه في Apps Script وانشره كـ Web App (Anyone).');
     }
 
     /* ====== PER-EXAM & SAVED GOOGLE FORM LINKS VAULT ====== */
@@ -2018,68 +2268,60 @@
       renderSavedForms();
     }
 
-    function saveCurrentExamLink(silent) {
-      var url = document.getElementById('examFormLinkInput').value.trim();
-      if (!url.startsWith('https://')) {
-        toast('الصق رابط Google Form صحيح يبدأ بـ https://');
-        return;
-      }
-      if (lastExam) {
-        lastExam.formUrl = url;
-        localStorage.setItem(LS_LAST_EXAM, JSON.stringify(lastExam));
-      }
-      var title = (lastExam && lastExam.title) || 'امتحان Google Form';
-      var list = getSavedForms().filter(function(item) { return item.url !== url; });
-      list.unshift({
-        id: String(Date.now()),
-        title: title,
-        url: url,
-        createdAt: new Date().toISOString()
-      });
-      saveFormsList(list.slice(0, 40));
-      if (!silent) toast('تم حفظ رابط Google Form مع الامتحان وفي سجل الروابط!');
+    function copyCurrentExamCode() {
+      var badge = document.getElementById('examCodeBadge');
+      var code = badge.getAttribute('data-full-code') || '';
+      if (!code) return;
+      copyRawText(code, 'تم نسخ كود الفورم!');
     }
 
     function openCurrentExamLink() {
-      var url = document.getElementById('examFormLinkInput').value.trim();
-      if (!url.startsWith('https://')) {
-        toast('الصق رابط Google Form أولاً.');
+      var url = (lastExam && lastExam.formUrl) || document.getElementById('examReadyUrlText').textContent.trim();
+      if (!url || !url.startsWith('https://')) {
+        toast('لا يوجد رابط امتحان بعد.');
         return;
       }
       openUrlExternal(url);
     }
 
     function copyCurrentExamLink() {
-      var url = document.getElementById('examFormLinkInput').value.trim();
+      var url = (lastExam && lastExam.formUrl) || document.getElementById('examReadyUrlText').textContent.trim();
       if (!url) { toast('لا يوجد رابط بعد.'); return; }
-      copyRawText(url, 'تم نسخ رابط Google Form!');
+      copyRawText(url, 'تم نسخ رابط الامتحان!');
     }
 
     function shareCurrentExamLink() {
-      var url = document.getElementById('examFormLinkInput').value.trim();
-      if (!url) { toast('الصق رابط Google Form أولاً.'); return; }
+      var url = (lastExam && lastExam.formUrl) || document.getElementById('examReadyUrlText').textContent.trim();
+      if (!url) { toast('لا يوجد رابط بعد.'); return; }
       var title = (lastExam && lastExam.title) || 'امتحان إلكتروني';
-      var text = title + '\nرابط الاختبار:\n' + url;
+      var text = title + '\nرابط الامتحان:\n' + url;
       if (window.AndroidBridge && AndroidBridge.shareText) {
         AndroidBridge.shareText(title, text);
       } else {
-        copyRawText(text, 'تم نسخ الرابط للمشاركة!');
+        copyRawText(text, 'تم نسخ رابط الامتحان للمشاركة!');
       }
     }
 
     function addManualFormLink() {
       var title = document.getElementById('newLinkTitle').value.trim() || 'امتحان Google Form';
-      var url = document.getElementById('newLinkUrl').value.trim();
-      if (!url.startsWith('https://')) {
-        toast('أدخل رابطاً يبدأ بـ https://');
+      var raw = document.getElementById('newLinkUrl').value.trim();
+      var parsed = parseGoogleFormInput(raw);
+      if (!parsed || parsed.kind !== 'form') {
+        toast('أدخل كود Google Form أو رابطه الصحيح (forms.gle / 1FAIpQL...).');
         return;
       }
-      var list = getSavedForms().filter(function(item) { return item.url !== url; });
-      list.unshift({ id: String(Date.now()), title: title, url: url, createdAt: new Date().toISOString() });
+      var list = getSavedForms().filter(function(item) { return item.url !== parsed.url; });
+      list.unshift({
+        id: String(Date.now()),
+        title: title,
+        url: parsed.url,
+        code: parsed.code || '',
+        createdAt: new Date().toISOString()
+      });
       saveFormsList(list.slice(0, 40));
       document.getElementById('newLinkTitle').value = '';
       document.getElementById('newLinkUrl').value = '';
-      toast('تم حفظ الرابط في التطبيق!');
+      toast('✓ تم التعرّف على Google Form وحفظ رابط الامتحان!');
     }
 
     function renderSavedForms() {

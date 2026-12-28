@@ -1,6 +1,6 @@
 # صانع امتحانات Gemini — النسخة السريعة
 
-**[تحميل ملف APK مباشرة (GeminiExamMaker.apk)](https://github.com/khaledsarayrah74-boop/gemini-exam-maker-fast/releases/download/v1.0.1/GeminiExamMaker.apk)**
+**[تحميل ملف APK مباشرة (GeminiExamMaker.apk)](https://github.com/khaledsarayrah74-boop/gemini-exam-maker-fast/releases/download/v1.0.2/GeminiExamMaker.apk)**
 
 نسخة مسرّعة لإعداد الأسئلة فقط مع الحفاظ على باقي المزايا (Google Forms، توليد السكربت، حفظ الروابط، المظاهر، والإعدادات).
 
