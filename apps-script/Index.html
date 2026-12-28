@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="ocean">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>صانع امتحانات Google Forms | Gemini AI Ultra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root, html[data-theme="ocean"] {
+      --bg: #10233a;
+      --surface: #173150;
+      --input-bg: #122943;
+      --surface-soft: #1e3e63;
+      --text: #e6f0fa;
+      --text-muted: #a8c3df;
+      --border: #2a527e;
+      --border-strong: #3c6da3;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #1a3d6b;
+      --teal: #0d9488;
+      --teal-soft: #143e3b;
+      --success: #16a34a;
+      --success-soft: #133b2a;
+      --danger: #f87171;
+      --danger-soft: #421c22;
+      --warning: #fbbf24;
+      --warning-soft: #3d2c12;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 14px rgba(8, 19, 33, 0.25);
+      --shadow-sm: 0 1px 4px rgba(8, 19, 33, 0.2);
+    }
+
+    html[data-theme="emerald"] {
+      --bg: #0f2924;
+      --surface: #163a33;
+      --input-bg: #11302a;
+      --surface-soft: #1e4d43;
+      --text: #e6f7f1;
+      --text-muted: #a5d4c5;
+      --border: #29665a;
+      --border-strong: #3a8576;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #16493d;
+      --teal: #0e7490;
+      --teal-soft: #123845;
+      --success: #34d399;
+      --success-soft: #134031;
+      --danger: #fca5a5;
+      --danger-soft: #451e24;
+      --warning: #fcd34d;
+      --warning-soft: #3b3112;
+    }
+
+    html[data-theme="burgundy"] {
+      --bg: #2a1521;
+      --surface: #3a1e2e;
+      --input-bg: #311927;
+      --surface-soft: #4d293e;
+      --text: #f9ebf0;
+      --text-muted: #d9b2c2;
+      --border: #663852;
+      --border-strong: #874c6e;
+      --primary: #be185d;
+      --primary-hover: #9d174d;
+      --primary-soft: #59223e;
+      --teal: #c2410c;
+      --teal-soft: #4a2315;
+      --success: #4ade80;
+      --success-soft: #1f3928;
+      --danger: #fca5a5;
+      --danger-soft: #4c1d24;
+      --warning: #fcd34d;
+      --warning-soft: #452c13;
+    }
+
+    html[data-theme="sand"] {
+      --bg: #e8d9c0;
+      --surface: #f2e6d0;
+      --input-bg: #efe0c5;
+      --surface-soft: #dfcca9;
+      --text: #3b2a1a;
+      --text-muted: #6b5239;
+      --border: #c9b28a;
+      --border-strong: #b0956a;
+      --primary: #b45309;
+      --primary-hover: #92400e;
+      --primary-soft: #ebd4b0;
+      --teal: #0f766e;
+      --teal-soft: #d2e4da;
+      --success: #15803d;
+      --success-soft: #d4e8d2;
+      --danger: #b91c1c;
+      --danger-soft: #f0d0cb;
+      --warning: #92400e;
+      --warning-soft: #ecd8b0;
+    }
+
+    html[data-theme="sky"] {
+      --bg: #d3e4f2;
+      --surface: #e1eef8;
+      --input-bg: #d8e7f4;
+      --surface-soft: #c2d9ec;
+      --text: #122e47;
+      --text-muted: #385c7b;
+      --border: #9fbdd8;
+      --border-strong: #7ea3c4;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #c3d9f5;
+      --teal: #0f766e;
+      --teal-soft: #cae4e1;
+      --success: #15803d;
+      --success-soft: #cbe5d5;
+      --danger: #b91c1c;
+      --danger-soft: #edd2d4;
+      --warning: #9a3412;
+      --warning-soft: #ebd9be;
+    }
+
+    .theme-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .theme-swatch-btn.active {
+      transform: scale(1.18);
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(26, 86, 219, 0.24);
+    }
+
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .status-pill:hover {
+      border-color: var(--border-strong);
+    }
+
+    .status-pill.ready {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #bfe8cb;
+    }
+
+    .status-pill.missing {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: #f6d8a8;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Container & Navigation */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(26, 86, 219, 0.2);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.22);
+      color: inherit;
+    }
+
+    .tab-btn:not(.active) .tab-badge {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Form Controls */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label.field-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: -2px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12);
+    }
+
+    /* Chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .chip input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+
+    .chip.selected {
+      background: var(--primary-soft);
+      border-color: #aac5fb;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Switch / Toggles */
+    .options-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .toggle-item input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 14.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(26, 86, 219, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: var(--teal);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.22);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #0d625c;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      border-color: transparent;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* Callout */
+    .callout {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      line-height: 1.65;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .callout.info {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .callout.success {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--text);
+    }
+
+    .callout.warning {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--text);
+    }
+
+    /* Result Box (Google Form Links) */
+    .result-banner {
+      background: var(--teal-soft);
+      border: 1px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .result-banner h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-meta {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .link-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid #b8e3de;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .link-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--teal);
+      min-width: 115px;
+    }
+
+    .link-url {
+      flex: 1;
+      min-width: 180px;
+      font-size: 13px;
+      color: var(--primary);
+      direction: ltr;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Question Editor Cards */
+    .q-summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 12px;
+      background: var(--input-bg);
+      transition: border-color 0.15s ease;
+    }
+
+    .q-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .q-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-num {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .q-head-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-head-controls select {
+      width: auto;
+      padding: 5px 9px;
+      font-size: 12.5px;
+    }
+
+    .pts-input {
+      width: 68px !important;
+      padding: 5px 8px !important;
+      font-size: 13px !important;
+      text-align: center;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .option-correct-toggle {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-row input[type="text"].is-correct {
+      border-color: #86d3a0;
+      background: var(--success-soft);
+      font-weight: 600;
+    }
+
+    /* History list */
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      margin-bottom: 12px;
+      background: var(--input-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-title {
+      font-weight: 700;
+      font-size: 15.5px;
+      margin: 0;
+    }
+
+    .history-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state svg {
+      margin-bottom: 10px;
+      opacity: 0.45;
+    }
+
+    /* Spinner & Toast */
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .spinner.dark {
+      border-color: rgba(19, 32, 51, 0.2);
+      border-top-color: var(--primary);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--teal); }
+
+    .hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .grid, .grid-3, .options-row {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 14px 12px 44px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .link-label {
+        min-width: auto;
+        width: 100%;
+      }
+      .actions-bar .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">صانع امتحانات Google Forms</h1>
+          <p class="brand-sub">مدعوم بموديلات Gemini / Google AI Ultra</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="theme-swatches" id="webThemeSwatches" aria-label="تغيير المظهر"></div>
+        <button type="button" id="apiStatusBtn" class="status-pill missing" onclick="switchTab('settings')">
+          <span class="status-dot"></span>
+          <span id="apiStatusText">اضبط مفتاح Gemini AI Ultra</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist" aria-label="أقسام التطبيق">
+      <button type="button" class="tab-btn active" data-tab="generate" onclick="switchTab('generate')">
+        إنشاء امتحان
+      </button>
+      <button type="button" class="tab-btn" data-tab="preview" onclick="switchTab('preview')">
+        المراجعة والرابط
+        <span class="tab-badge" id="previewCountBadge">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="history" onclick="switchTab('history')">
+        سجل الامتحانات
+        <span class="tab-badge" id="historyCountBadge">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+        إعدادات Gemini AI Ultra
+      </button>
+    </nav>
+
+    <!-- ============ Tab 1: Generate ============ -->
+    <section id="tab-generate" class="tab-panel">
+      <div id="missingKeyBanner" class="callout warning hidden">
+        <strong>تنبيه سريع:</strong> قبل توليد الأسئلة، أضف مفتاح <strong>Gemini API</strong> الخاص بك من تبويب
+        <a href="javascript:void(0)" onclick="switchTab('settings')" style="text-decoration:underline;font-weight:700;color:inherit;">إعدادات Gemini AI Ultra</a>.
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">توليد امتحان جديد بالذكاء الاصطناعي</h2>
+            <p class="card-desc">اكتب موضوع الامتحان أو الصق نص الدرس، وسيتولى Gemini صياغة الأسئلة والإجابات الصحيحة والدرجات تلقائياً.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field full">
+            <label class="field-label" for="topicInput">موضوع أو عنوان الامتحان</label>
+            <input type="text" id="topicInput" placeholder="مثال: امتحان الفيزياء - قوانين نيوتن للحركة" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="gradeInput">المرحلة الدراسية / التخصص</label>
+            <input type="text" id="gradeInput" placeholder="مثال: الصف العاشر / جامعة سنة أولى" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="modelSelect">موديل Gemini</label>
+            <select id="modelSelect"></select>
+            <span class="field-hint" id="modelHint"></span>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="field">
+            <label class="field-label" for="countInput">عدد الأسئلة</label>
+            <input type="number" id="countInput" min="1" max="40" value="10" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="difficultySelect">مستوى الصعوبة</label>
+            <select id="difficultySelect">
+              <option value="سهل">سهل (أساسيات وتذكّر)</option>
+              <option value="متوسط" selected>متوسط (فهم وتطبيق)</option>
+              <option value="صعب">صعب (تحليل وتفكير ناقد)</option>
+              <option value="متدرج من السهل إلى الصعب">متدرج (من السهل للصعب)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="languageSelect">لغة الامتحان</label>
+            <select id="languageSelect">
+              <option value="العربية" selected>العربية</option>
+              <option value="English">English</option>
+              <option value="العربية مع مصطلحات إنجليزية">العربية مع مصطلحات إنجليزية</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:14px;">
+          <div class="field">
+            <label class="field-label" for="pointsInput">الدرجة الافتراضية لكل سؤال</label>
+            <input type="number" id="pointsInput" min="1" max="100" value="2" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+          <label class="field-label">أنواع الأسئلة المطلوبة</label>
+          <div class="chip-group" id="questionTypesGroup">
+            <label class="chip selected">
+              <input type="checkbox" value="MULTIPLE_CHOICE" checked onchange="syncChipStyles()" />
+              اختيار من متعدد
+            </label>
+            <label class="chip">
+              <input type="checkbox" value="TRUE_FALSE" onchange="syncChipStyles()" />
+              صح أو خطأ
+            </label>
+            <label class="chip">
+              <input type="checkbox" value="CHECKBOX" onchange="syncChipStyles()" />
+              مربعات اختيار متعددة
+            </label>
+            <label class="chip">
+              <input type="checkbox" value="SHORT_ANSWER" onchange="syncChipStyles()" />
+              إجابة قصيرة
+            </label>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <label class="field-label" for="sourceTextInput">محتوى الدرس أو الملاحظات (اختياري)</label>
+          <textarea id="sourceTextInput" placeholder="الصق هنا نصاً من الكتاب، ملخصاً، أو فقرة تريد بناء جميع الأسئلة منها بدقة..."></textarea>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <label class="field-label">إعدادات نموذج Google Forms</label>
+          <div class="options-row">
+            <label class="toggle-item">
+              <input type="checkbox" id="optStudentName" checked />
+              إضافة حقل اسم الطالب الرباعي
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="optStudentClass" />
+              إضافة حقل الصف / الشعبة / الرقم الجامعي
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="optShuffle" />
+              خلط ترتيب الأسئلة تلقائياً
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="optCollectEmail" />
+              جمع البريد الإلكتروني للطلاب
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="optLimitOne" />
+              محاولة واحدة فقط لكل طالب
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="optCreateSheet" checked />
+              ربط بجدول Google Sheets للنتائج تلقائياً
+            </label>
+          </div>
+        </div>
+
+        <div class="actions-bar">
+          <span class="field-hint" style="margin:0;">بعد التوليد يمكنك تعديل أي سؤال قبل إنشاء النموذج الفعلي في Google Forms.</span>
+          <button type="button" id="generateBtn" class="btn btn-primary" onclick="handleGenerateExam()">
+            توليد الامتحان الآن
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Tab 2: Preview & Create Form ============ -->
+    <section id="tab-preview" class="tab-panel hidden">
+      <div id="createdFormBanner" class="result-banner hidden">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          تم إنشاء الامتحان في Google Forms بنجاح!
+        </h3>
+        <div class="result-meta" id="createdFormMeta"></div>
+
+        <div class="link-row">
+          <span class="link-label">رابط الطلاب</span>
+          <a id="createdStudentUrl" class="link-url" target="_blank" rel="noopener"></a>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextById('createdStudentUrl', 'تم نسخ رابط الطلاب')">نسخ</button>
+          <a id="createdStudentOpen" class="btn btn-success btn-sm" target="_blank" rel="noopener">فتح</a>
+        </div>
+
+        <div class="link-row">
+          <span class="link-label">رابط التعديل</span>
+          <a id="createdEditUrl" class="link-url" target="_blank" rel="noopener"></a>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextById('createdEditUrl', 'تم نسخ رابط التعديل')">نسخ</button>
+          <a id="createdEditOpen" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">تعديل</a>
+        </div>
+
+        <div class="link-row hidden" id="createdSheetRow">
+          <span class="link-label">جدول الإجابات</span>
+          <a id="createdSheetUrl" class="link-url" target="_blank" rel="noopener"></a>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextById('createdSheetUrl', 'تم نسخ رابط جدول الإجابات')">نسخ</button>
+          <a id="createdSheetOpen" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">فتح</a>
+        </div>
+      </div>
+
+      <div id="previewEmptyState" class="card empty-state">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <p style="margin:0 0 12px;font-weight:600;">لا يوجد امتحان قيد المراجعة حالياً</p>
+        <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('generate')">ابدأ بتوليد امتحان</button>
+      </div>
+
+      <div id="previewEditorCard" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">مراجعة الامتحان قبل النشر</h2>
+            <p class="card-desc">عدّل أي سؤال أو خيار أو علامة، ثم اضغط الزر الأخضر لإنشاء النموذج وإحضار رابطه.</p>
+          </div>
+          <div class="q-summary">
+            <span class="stat-pill" id="statQuestions">0 سؤال</span>
+            <span class="stat-pill" id="statPoints">0 درجة</span>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-bottom:16px;">
+          <div class="field full">
+            <label class="field-label" for="examTitleInput">عنوان النموذج في Google Forms</label>
+            <input type="text" id="examTitleInput" oninput="currentExam.title = this.value" />
+          </div>
+          <div class="field full">
+            <label class="field-label" for="examDescInput">وصف وتعليمات الامتحان للطلاب</label>
+            <textarea id="examDescInput" style="min-height:76px;" oninput="currentExam.description = this.value"></textarea>
+          </div>
+        </div>
+
+        <div id="questionsContainer"></div>
+
+        <div class="actions-bar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addBlankQuestion('MULTIPLE_CHOICE')">+ إضافة سؤال اختيار</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addBlankQuestion('TRUE_FALSE')">+ صح / خطأ</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addBlankQuestion('SHORT_ANSWER')">+ إجابة قصيرة</button>
+          </div>
+          <button type="button" id="createFormBtn" class="btn btn-success" onclick="handleCreateGoogleForm()">
+            إنشاء في Google Forms وإخراج الرابط
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Tab 3: History ============ -->
+    <section id="tab-history" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">سجل الامتحانات وروابطها</h2>
+            <p class="card-desc">جميع روابط نماذج Google Forms التي أنشأتها عبر التطبيق محفوظة هنا للوصول السريع.</p>
+          </div>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- ============ Tab 4: Settings ============ -->
+    <section id="tab-settings" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">إعدادات Gemini / Google AI Ultra</h2>
+            <p class="card-desc">المفتاح يُحفظ بأمان داخل خصائص حسابك في Google (على الخادم) ولا يظهر لأي شخص.</p>
+          </div>
+        </div>
+
+        <div class="callout info">
+          <strong>كيف تستخدم اشتراك Google AI Ultra داخل التطبيق؟</strong><br />
+          لا يمكن للتطبيقات الخارجية تسجيل الدخول مباشرة لاشتراك المستهلك، لكن كمُشترك في <strong>Google AI Ultra</strong> يمكنك المطالبة برصيد
+          <strong>Gemini API الشهري</strong> مجاناً من داخل
+          <a href="https://aistudio.google.com" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700;">Google AI Studio</a>،
+          ثم إنشاء مفتاح API مقيّد لـ Gemini API ولصقه بالأسفل. عندها ستعمل معك أقوى موديلات <strong>Gemini 4 Carbon</strong> و<strong>Gemini 4 Neon</strong> مباشرة من رصيدك!
+        </div>
+
+        <div class="grid">
+          <div class="field full">
+            <label class="field-label" for="apiKeyInput">مفتاح Gemini API</label>
+            <input type="password" id="apiKeyInput" placeholder="الصق مفتاح API من aistudio.google.com/api-keys" autocomplete="off" />
+            <span class="field-hint" id="savedKeyHint">لا يوجد مفتاح محفوظ حالياً.</span>
+          </div>
+
+          <div class="field full">
+            <label class="field-label" for="defaultModelSelect">الموديل الافتراضي</label>
+            <select id="defaultModelSelect"></select>
+          </div>
+        </div>
+
+        <div class="actions-bar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="saveSettingsBtn" class="btn btn-primary" onclick="handleSaveSettings()">
+              حفظ الإعدادات
+            </button>
+            <button type="button" id="testConnBtn" class="btn btn-secondary" onclick="handleTestConnection()">
+              اختبار الاتصال بالموديل
+            </button>
+          </div>
+          <button type="button" class="btn btn-danger-ghost" onclick="handleClearKey()">
+            حذف المفتاح المحفوظ
+          </button>
+        </div>
+
+        <div id="testResultBox" class="callout hidden" style="margin-top:16px;margin-bottom:0;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    var appState = {
+      hasApiKey: false,
+      maskedKey: '',
+      defaultModel: 'gemini-4-neon',
+      models: {},
+      history: []
+    };
+
+    var currentExam = null;
+
+    var TYPE_LABELS = {
+      'MULTIPLE_CHOICE': 'اختيار من متعدد',
+      'TRUE_FALSE': 'صح أو خطأ',
+      'CHECKBOX': 'مربعات اختيار',
+      'SHORT_ANSWER': 'إجابة قصيرة'
+    };
+
+    var WEB_THEMES = [
+      { id: 'ocean', name: 'أزرق محيطي', swatch: '#173150', accent: '#2563eb' },
+      { id: 'emerald', name: 'زمردي غابي', swatch: '#163a33', accent: '#059669' },
+      { id: 'burgundy', name: 'عنّابي دافئ', swatch: '#3a1e2e', accent: '#be185d' },
+      { id: 'sand', name: 'رملي ذهبي', swatch: '#e8d9c0', accent: '#b45309' },
+      { id: 'sky', name: 'سماوي هادئ', swatch: '#d3e4f2', accent: '#1d4ed8' }
+    ];
+
+    function initWebThemes() {
+      var wrap = document.getElementById('webThemeSwatches');
+      if (wrap) {
+        wrap.innerHTML = '';
+        WEB_THEMES.forEach(function(t) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'theme-swatch-btn';
+          b.setAttribute('data-web-theme', t.id);
+          b.setAttribute('title', t.name);
+          b.style.background = 'linear-gradient(135deg, ' + t.swatch + ' 50%, ' + t.accent + ' 50%)';
+          b.addEventListener('click', function() { applyWebTheme(t.id); });
+          wrap.appendChild(b);
+        });
+      }
+      var saved = localStorage.getItem('GAS_APP_THEME') || 'ocean';
+      applyWebTheme(saved, true);
+    }
+
+    function applyWebTheme(id, silent) {
+      var t = WEB_THEMES.find(function(x) { return x.id === id; }) || WEB_THEMES[0];
+      document.documentElement.setAttribute('data-theme', t.id);
+      localStorage.setItem('GAS_APP_THEME', t.id);
+      document.querySelectorAll('[data-web-theme]').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-web-theme') === t.id);
+      });
+      if (!silent) showToast('تم تغيير المظهر إلى: ' + t.name, 'success');
+    }
+
+    function initApp() {
+      initWebThemes();
+      syncChipStyles();
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(data) {
+            applyBootstrap(data);
+          })
+          .withFailureHandler(function(err) {
+            showToast('تعذر تحميل الإعدادات: ' + getErrMsg(err), 'error');
+          })
+          .getAppBootstrap();
+      }
+    }
+
+    function applyBootstrap(data) {
+      appState.hasApiKey = !!data.hasApiKey;
+      appState.maskedKey = data.maskedKey || '';
+      appState.defaultModel = data.defaultModel || 'gemini-4-neon';
+      appState.models = data.models || {};
+      appState.history = Array.isArray(data.history) ? data.history : [];
+
+      populateModelSelect('modelSelect', appState.defaultModel);
+      populateModelSelect('defaultModelSelect', appState.defaultModel);
+      updateModelHint();
+      updateApiStatusUI();
+      renderHistory();
+    }
+
+    function populateModelSelect(id, selected) {
+      var sel = document.getElementById(id);
+      if (!sel) return;
+      sel.innerHTML = '';
+      Object.keys(appState.models).forEach(function(modelId) {
+        var meta = appState.models[modelId];
+        var opt = document.createElement('option');
+        opt.value = modelId;
+        opt.textContent = meta.label;
+        if (modelId === selected) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      if (id === 'modelSelect') {
+        sel.onchange = updateModelHint;
+      }
+    }
+
+    function updateModelHint() {
+      var sel = document.getElementById('modelSelect');
+      var hint = document.getElementById('modelHint');
+      if (!sel || !hint) return;
+      var meta = appState.models[sel.value];
+      hint.textContent = meta ? meta.note : '';
+    }
+
+    function updateApiStatusUI() {
+      var pill = document.getElementById('apiStatusBtn');
+      var text = document.getElementById('apiStatusText');
+      var banner = document.getElementById('missingKeyBanner');
+      var keyHint = document.getElementById('savedKeyHint');
+
+      if (appState.hasApiKey) {
+        pill.className = 'status-pill ready';
+        text.textContent = 'متصل: ' + (appState.defaultModel || 'Gemini');
+        banner.classList.add('hidden');
+        keyHint.textContent = 'يوجد مفتاح محفوظ حالياً (' + appState.maskedKey + '). اترك الحقل فارغاً إذا أردت الإبقاء عليه.';
+      } else {
+        pill.className = 'status-pill missing';
+        text.textContent = 'اضبط مفتاح Gemini AI Ultra';
+        banner.classList.remove('hidden');
+        keyHint.textContent = 'لا يوجد مفتاح محفوظ حالياً.';
+      }
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === name);
+      });
+      document.querySelectorAll('.tab-panel').forEach(function(panel) {
+        panel.classList.toggle('hidden', panel.id !== 'tab-' + name);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncChipStyles() {
+      document.querySelectorAll('#questionTypesGroup .chip').forEach(function(chip) {
+        var cb = chip.querySelector('input');
+        chip.classList.toggle('selected', cb && cb.checked);
+      });
+    }
+
+    function handleGenerateExam() {
+      if (!appState.hasApiKey) {
+        showToast('أضف مفتاح Gemini API أولاً من تبويب الإعدادات.', 'error');
+        switchTab('settings');
+        return;
+      }
+
+      var topic = document.getElementById('topicInput').value.trim();
+      var sourceText = document.getElementById('sourceTextInput').value.trim();
+      if (!topic && !sourceText) {
+        showToast('أدخل عنوان الامتحان أو الصق نص الدرس أولاً.', 'error');
+        return;
+      }
+
+      var types = [];
+      document.querySelectorAll('#questionTypesGroup input:checked').forEach(function(cb) {
+        types.push(cb.value);
+      });
+      if (types.length === 0) {
+        showToast('اختر نوعاً واحداً على الأقل من الأسئلة.', 'error');
+        return;
+      }
+
+      var options = {
+        topic: topic,
+        gradeLevel: document.getElementById('gradeInput').value.trim(),
+        model: document.getElementById('modelSelect').value,
+        questionCount: Number(document.getElementById('countInput').value) || 10,
+        difficulty: document.getElementById('difficultySelect').value,
+        language: document.getElementById('languageSelect').value,
+        pointsPerQuestion: Number(document.getElementById('pointsInput').value) || 2,
+        questionTypes: types,
+        sourceText: sourceText
+      };
+
+      var btn = document.getElementById('generateBtn');
+      setButtonLoading(btn, true, 'جارٍ التوليد عبر Gemini...');
+
+      google.script.run
+        .withSuccessHandler(function(exam) {
+          setButtonLoading(btn, false, 'توليد الامتحان الآن');
+          currentExam = exam;
+          document.getElementById('createdFormBanner').classList.add('hidden');
+          renderExamEditor();
+          switchTab('preview');
+          showToast('تم توليد ' + exam.questions.length + ' سؤالاً بنجاح! راجعها ثم أنشئ النموذج.', 'success');
+        })
+        .withFailureHandler(function(err) {
+          setButtonLoading(btn, false, 'توليد الامتحان الآن');
+          showToast(getErrMsg(err), 'error');
+        })
+        .generateExamWithGemini(options);
+    }
+
+    function renderExamEditor() {
+      var empty = document.getElementById('previewEmptyState');
+      var card = document.getElementById('previewEditorCard');
+      var badge = document.getElementById('previewCountBadge');
+
+      if (!currentExam || !Array.isArray(currentExam.questions) || currentExam.questions.length === 0) {
+        empty.classList.remove('hidden');
+        card.classList.add('hidden');
+        badge.textContent = '0';
+        return;
+      }
+
+      empty.classList.add('hidden');
+      card.classList.remove('hidden');
+      badge.textContent = String(currentExam.questions.length);
+
+      document.getElementById('examTitleInput').value = currentExam.title || '';
+      document.getElementById('examDescInput').value = currentExam.description || '';
+
+      var container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      currentExam.questions.forEach(function(q, qIdx) {
+        var el = document.createElement('div');
+        el.className = 'q-card';
+
+        var typeSelectHtml = Object.keys(TYPE_LABELS).map(function(t) {
+          return '<option value="' + t + '"' + (q.type === t ? ' selected' : '') + '>' + TYPE_LABELS[t] + '</option>';
+        }).join('');
+
+        var bodyHtml = '';
+        if (q.type === 'SHORT_ANSWER') {
+          bodyHtml =
+            '<div class="field" style="margin-top:10px;">' +
+              '<label class="field-label" style="font-size:12.5px;">الإجابة النموذجية (تظهر بالتغذية الراجعة للمصحح)</label>' +
+              '<input type="text" value="' + escapeAttr(q.modelAnswer || '') + '" oninput="updateQuestionField(' + qIdx + ', \'modelAnswer\', this.value)" placeholder="اكتب الإجابة النموذجية المختصرة" />' +
+            '</div>';
+        } else {
+          var isMulti = q.type === 'CHECKBOX';
+          var inputType = isMulti ? 'checkbox' : 'radio';
+          var options = Array.isArray(q.options) ? q.options : [];
+          var correct = Array.isArray(q.correctIndices) ? q.correctIndices : [0];
+
+          bodyHtml = '<div style="margin-top:10px;">';
+          bodyHtml += '<div class="field-hint" style="margin-bottom:4px;">' +
+            (isMulti ? 'حدد جميع الإجابات الصحيحة:' : 'حدد الإجابة الصحيحة:') + '</div>';
+
+          options.forEach(function(optText, oIdx) {
+            var checked = correct.indexOf(oIdx) !== -1;
+            bodyHtml +=
+              '<div class="option-row">' +
+                '<input class="option-correct-toggle" type="' + inputType + '" name="correct_' + qIdx + '"' +
+                  (checked ? ' checked' : '') +
+                  ' onchange="toggleCorrectOption(' + qIdx + ', ' + oIdx + ', ' + isMulti + ')" title="تحديد كإجابة صحيحة" />' +
+                '<input type="text" class="' + (checked ? 'is-correct' : '') + '" value="' + escapeAttr(optText) + '"' +
+                  ' oninput="updateOptionText(' + qIdx + ', ' + oIdx + ', this.value)" />' +
+              '</div>';
+          });
+          bodyHtml += '</div>';
+        }
+
+        el.innerHTML =
+          '<div class="q-card-head">' +
+            '<span class="q-num">سؤال ' + (qIdx + 1) + '</span>' +
+            '<div class="q-head-controls">' +
+              '<select onchange="changeQuestionType(' + qIdx + ', this.value)">' + typeSelectHtml + '</select>' +
+              '<label style="font-size:12.5px;color:var(--text-muted);display:flex;align-items:center;gap:5px;">' +
+                'الدرجة:' +
+                '<input type="number" class="pts-input" min="1" max="100" value="' + (Number(q.points) || 1) + '"' +
+                  ' oninput="updateQuestionField(' + qIdx + ', \'points\', Math.max(1, Number(this.value) || 1))" />' +
+              '</label>' +
+              '<button type="button" class="btn btn-danger-ghost" onclick="deleteQuestion(' + qIdx + ')">حذف</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="field">' +
+            '<input type="text" value="' + escapeAttr(q.question || '') + '"' +
+              ' oninput="updateQuestionField(' + qIdx + ', \'question\', this.value)" placeholder="نص السؤال..." />' +
+          '</div>' +
+          bodyHtml +
+          '<div class="field" style="margin-top:10px;">' +
+            '<label class="field-label" style="font-size:12px;color:var(--text-muted);">الشرح / التغذية الراجعة (اختياري)</label>' +
+            '<input type="text" value="' + escapeAttr(q.explanation || '') + '"' +
+              ' oninput="updateQuestionField(' + qIdx + ', \'explanation\', this.value)" placeholder="توضيح يظهر للطالب بعد الحل..." />' +
+          '</div>';
+
+        container.appendChild(el);
+      });
+
+      updateExamStats();
+    }
+
+    function updateExamStats() {
+      var qs = (currentExam && currentExam.questions) || [];
+      var totalPts = qs.reduce(function(sum, q) { return sum + (Number(q.points) || 1); }, 0);
+      document.getElementById('statQuestions').textContent = qs.length + ' سؤال';
+      document.getElementById('statPoints').textContent = totalPts + ' درجة';
+      document.getElementById('previewCountBadge').textContent = String(qs.length);
+    }
+
+    function updateQuestionField(idx, field, value) {
+      if (!currentExam || !currentExam.questions[idx]) return;
+      currentExam.questions[idx][field] = value;
+      if (field === 'points') updateExamStats();
+    }
+
+    function updateOptionText(qIdx, oIdx, value) {
+      if (!currentExam || !currentExam.questions[qIdx]) return;
+      currentExam.questions[qIdx].options[oIdx] = value;
+    }
+
+    function toggleCorrectOption(qIdx, oIdx, isMulti) {
+      var q = currentExam.questions[qIdx];
+      if (!q) return;
+      if (isMulti) {
+        var idx = q.correctIndices.indexOf(oIdx);
+        if (idx === -1) {
+          q.correctIndices.push(oIdx);
+        } else if (q.correctIndices.length > 1) {
+          q.correctIndices.splice(idx, 1);
+        }
+      } else {
+        q.correctIndices = [oIdx];
+      }
+      renderExamEditor();
+    }
+
+    function changeQuestionType(qIdx, newType) {
+      var q = currentExam.questions[qIdx];
+      if (!q) return;
+      q.type = newType;
+      if (newType === 'TRUE_FALSE') {
+        q.options = ['صح', 'خطأ'];
+        q.correctIndices = [0];
+      } else if (newType === 'SHORT_ANSWER') {
+        q.options = [];
+        q.correctIndices = [];
+      } else {
+        if (!Array.isArray(q.options) || q.options.length < 4) {
+          q.options = ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'];
+        }
+        if (!Array.isArray(q.correctIndices) || q.correctIndices.length === 0) {
+          q.correctIndices = [0];
+        }
+      }
+      renderExamEditor();
+    }
+
+    function deleteQuestion(qIdx) {
+      if (!currentExam) return;
+      currentExam.questions.splice(qIdx, 1);
+      renderExamEditor();
+    }
+
+    function addBlankQuestion(type) {
+      if (!currentExam) {
+        currentExam = { title: 'امتحان جديد', description: '', questions: [] };
+      }
+      var pts = Number(document.getElementById('pointsInput').value) || 2;
+      var q = {
+        type: type,
+        question: '',
+        options: type === 'TRUE_FALSE' ? ['صح', 'خطأ'] : (type === 'SHORT_ANSWER' ? [] : ['الخيار أ', 'الخيار ب', 'الخيار ج', 'الخيار د']),
+        correctIndices: type === 'SHORT_ANSWER' ? [] : [0],
+        modelAnswer: '',
+        explanation: '',
+        points: pts
+      };
+      currentExam.questions.push(q);
+      renderExamEditor();
+    }
+
+    function handleCreateGoogleForm() {
+      if (!currentExam || !currentExam.questions || currentExam.questions.length === 0) {
+        showToast('لا توجد أسئلة لإنشاء النموذج.', 'error');
+        return;
+      }
+
+      var settings = {
+        includeStudentName: document.getElementById('optStudentName').checked,
+        includeStudentClass: document.getElementById('optStudentClass').checked,
+        shuffleQuestions: document.getElementById('optShuffle').checked,
+        collectEmail: document.getElementById('optCollectEmail').checked,
+        limitOneResponse: document.getElementById('optLimitOne').checked,
+        createResponseSheet: document.getElementById('optCreateSheet').checked,
+        progressBar: true
+      };
+
+      var btn = document.getElementById('createFormBtn');
+      setButtonLoading(btn, true, 'جارٍ إنشاء Google Form...');
+
+      google.script.run
+        .withSuccessHandler(function(record) {
+          setButtonLoading(btn, false, 'إنشاء في Google Forms وإخراج الرابط');
+          showCreatedFormBanner(record);
+          appState.history.unshift(record);
+          renderHistory();
+          showToast('تم إنشاء نموذج Google Forms وحفظ الرابط!', 'success');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .withFailureHandler(function(err) {
+          setButtonLoading(btn, false, 'إنشاء في Google Forms وإخراج الرابط');
+          showToast('فشل إنشاء النموذج: ' + getErrMsg(err), 'error');
+        })
+        .createGoogleFormQuiz(currentExam, settings);
+    }
+
+    function showCreatedFormBanner(record) {
+      var banner = document.getElementById('createdFormBanner');
+      banner.classList.remove('hidden');
+
+      var studentLink = record.shortUrl || record.publishedUrl;
+      document.getElementById('createdFormMeta').textContent =
+        record.title + ' — ' + record.questionCount + ' سؤال • ' + record.totalPoints + ' درجة';
+
+      setLinkPair('createdStudentUrl', 'createdStudentOpen', studentLink);
+      setLinkPair('createdEditUrl', 'createdEditOpen', record.editUrl);
+
+      var sheetRow = document.getElementById('createdSheetRow');
+      if (record.sheetUrl) {
+        sheetRow.classList.remove('hidden');
+        setLinkPair('createdSheetUrl', 'createdSheetOpen', record.sheetUrl);
+      } else {
+        sheetRow.classList.add('hidden');
+      }
+    }
+
+    function setLinkPair(textId, btnId, url) {
+      var aText = document.getElementById(textId);
+      var aBtn = document.getElementById(btnId);
+      aText.href = url;
+      aText.textContent = url;
+      aBtn.href = url;
+    }
+
+    function renderHistory() {
+      var listEl = document.getElementById('historyList');
+      var badge = document.getElementById('historyCountBadge');
+      badge.textContent = String(appState.history.length);
+
+      if (!appState.history.length) {
+        listEl.innerHTML =
+          '<div class="empty-state" style="padding:26px 10px;">' +
+            '<p style="margin:0;">لم تُنشئ أي امتحان بعد. أول رابط ستنشئه سيظهر هنا تلقائياً.</p>' +
+          '</div>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      appState.history.forEach(function(item) {
+        var studentUrl = item.shortUrl || item.publishedUrl || '';
+        var dateStr = '';
+        try {
+          dateStr = new Date(item.createdAt).toLocaleString('ar-JO', {
+            year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+        } catch (e) { dateStr = ''; }
+
+        var div = document.createElement('div');
+        div.className = 'history-item';
+
+        var top = document.createElement('div');
+        top.className = 'history-top';
+        top.innerHTML =
+          '<div>' +
+            '<h3 class="history-title">' + escapeHtml(item.title) + '</h3>' +
+            '<div class="history-sub">' +
+              item.questionCount + ' سؤال • ' + item.totalPoints + ' درجة' +
+              (item.model ? ' • ' + escapeHtml(item.model) : '') +
+              (dateStr ? ' • ' + escapeHtml(dateStr) : '') +
+            '</div>' +
+          '</div>';
+
+        var removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn btn-danger-ghost';
+        removeBtn.textContent = 'إزالة';
+        removeBtn.addEventListener('click', function() { handleDeleteHistory(item.id); });
+        top.appendChild(removeBtn);
+
+        var actions = document.createElement('div');
+        actions.className = 'history-actions';
+
+        var openStudent = document.createElement('a');
+        openStudent.className = 'btn btn-success btn-sm';
+        openStudent.target = '_blank';
+        openStudent.rel = 'noopener';
+        openStudent.href = studentUrl;
+        openStudent.textContent = 'فتح رابط الطلاب';
+        actions.appendChild(openStudent);
+
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-secondary btn-sm';
+        copyBtn.textContent = 'نسخ رابط الطلاب';
+        copyBtn.addEventListener('click', function() { copyText(studentUrl, 'تم نسخ رابط الطلاب'); });
+        actions.appendChild(copyBtn);
+
+        if (item.editUrl) {
+          var editLink = document.createElement('a');
+          editLink.className = 'btn btn-secondary btn-sm';
+          editLink.target = '_blank';
+          editLink.rel = 'noopener';
+          editLink.href = item.editUrl;
+          editLink.textContent = 'تعديل النموذج';
+          actions.appendChild(editLink);
+        }
+
+        if (item.sheetUrl) {
+          var sheetLink = document.createElement('a');
+          sheetLink.className = 'btn btn-secondary btn-sm';
+          sheetLink.target = '_blank';
+          sheetLink.rel = 'noopener';
+          sheetLink.href = item.sheetUrl;
+          sheetLink.textContent = 'جدول الإجابات';
+          actions.appendChild(sheetLink);
+        }
+
+        div.appendChild(top);
+        div.appendChild(actions);
+        listEl.appendChild(div);
+      });
+    }
+
+    function handleDeleteHistory(formId) {
+      google.script.run
+        .withSuccessHandler(function(updated) {
+          appState.history = updated || [];
+          renderHistory();
+          showToast('تمت إزالة العنصر من السجل (النموذج ما زال في Drive).', 'success');
+        })
+        .withFailureHandler(function(err) {
+          showToast(getErrMsg(err), 'error');
+        })
+        .deleteHistoryItem(formId);
+    }
+
+    function handleSaveSettings() {
+      var key = document.getElementById('apiKeyInput').value.trim();
+      var model = document.getElementById('defaultModelSelect').value;
+      var btn = document.getElementById('saveSettingsBtn');
+      setButtonLoading(btn, true, 'جارٍ الحفظ...');
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          setButtonLoading(btn, false, 'حفظ الإعدادات');
+          document.getElementById('apiKeyInput').value = '';
+          appState.hasApiKey = !!res.hasApiKey;
+          appState.maskedKey = res.maskedKey || '';
+          appState.defaultModel = res.defaultModel || model;
+          document.getElementById('modelSelect').value = appState.defaultModel;
+          updateModelHint();
+          updateApiStatusUI();
+          showToast('تم حفظ الإعدادات بنجاح!', 'success');
+        })
+        .withFailureHandler(function(err) {
+          setButtonLoading(btn, false, 'حفظ الإعدادات');
+          showToast(getErrMsg(err), 'error');
+        })
+        .saveApiKey(key, model);
+    }
+
+    function handleClearKey() {
+      google.script.run
+        .withSuccessHandler(function() {
+          appState.hasApiKey = false;
+          appState.maskedKey = '';
+          updateApiStatusUI();
+          showToast('تم حذف المفتاح المحفوظ.', 'success');
+        })
+        .withFailureHandler(function(err) {
+          showToast(getErrMsg(err), 'error');
+        })
+        .clearApiKey();
+    }
+
+    function handleTestConnection() {
+      var model = document.getElementById('defaultModelSelect').value;
+      var btn = document.getElementById('testConnBtn');
+      var box = document.getElementById('testResultBox');
+      box.classList.add('hidden');
+      setButtonLoading(btn, true, 'جارٍ الاختبار...');
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          setButtonLoading(btn, false, 'اختبار الاتصال بالموديل');
+          box.className = 'callout success';
+          box.textContent = 'الاتصال ناجح مع ' + res.model + ' — الرد: "' + res.reply + '"';
+          box.classList.remove('hidden');
+        })
+        .withFailureHandler(function(err) {
+          setButtonLoading(btn, false, 'اختبار الاتصال بالموديل');
+          box.className = 'callout warning';
+          box.textContent = getErrMsg(err);
+          box.classList.remove('hidden');
+        })
+        .testGeminiConnection(model);
+    }
+
+    function setButtonLoading(btn, loading, label) {
+      btn.disabled = loading;
+      if (loading) {
+        btn.innerHTML = '<span class="spinner"></span><span>' + escapeHtml(label) + '</span>';
+      } else {
+        btn.textContent = label;
+      }
+    }
+
+    function copyTextById(id, msg) {
+      var el = document.getElementById(id);
+      if (el) copyText(el.href || el.textContent, msg);
+    }
+
+    function copyText(text, successMsg) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast(successMsg || 'تم النسخ!', 'success');
+        }).catch(function() {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'تم النسخ!', 'success');
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي. انسخ الرابط يدوياً.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    var toastTimer = null;
+    function showToast(msg, type) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (type ? ' ' + type : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        t.classList.remove('show');
+      }, 3600);
+    }
+
+    function getErrMsg(err) {
+      if (!err) return 'حدث خطأ غير متوقع.';
+      return (err.message || String(err)).replace(/^Error:\s*/i, '');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/`/g, '&#96;');
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

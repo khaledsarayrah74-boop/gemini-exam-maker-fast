@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="ocean">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>صانع امتحانات Gemini</title>
+  <style>
+    /* ====== 5 Dynamic Color Themes (NO pure white, NO pure black) ====== */
+    :root, html[data-theme="ocean"] {
+      --bg: #10233a;
+      --card: #173150;
+      --input-bg: #122943;
+      --soft: #1e3e63;
+      --text: #e6f0fa;
+      --muted: #a8c3df;
+      --border: #2a527e;
+      --topbar: #143456;
+      --topbar-text: #eaf3fc;
+      --primary: #2563eb;
+      --primary-text: #eef6ff;
+      --teal: #0d9488;
+      --teal-soft: #143e3b;
+      --teal-border: #1e635d;
+      --teal-text: #b7f4ec;
+      --success: #16a34a;
+      --success-soft: #133b2a;
+      --success-border: #226948;
+      --success-text: #b8f2cf;
+      --warning: #d97706;
+      --warning-soft: #3d2c12;
+      --warning-border: #78511b;
+      --warning-text: #fde0ab;
+      --danger: #f87171;
+      --toast-bg: #1f4670;
+      --toast-text: #edf5fd;
+    }
+
+    html[data-theme="emerald"] {
+      --bg: #0f2924;
+      --card: #163a33;
+      --input-bg: #11302a;
+      --soft: #1e4d43;
+      --text: #e6f7f1;
+      --muted: #a5d4c5;
+      --border: #29665a;
+      --topbar: #12362f;
+      --topbar-text: #e9faf4;
+      --primary: #059669;
+      --primary-text: #e9fdf6;
+      --teal: #0e7490;
+      --teal-soft: #123845;
+      --teal-border: #1f5c70;
+      --teal-text: #bae8f5;
+      --success: #10b981;
+      --success-soft: #134031;
+      --success-border: #236e55;
+      --success-text: #b9f6de;
+      --warning: #ca8a04;
+      --warning-soft: #3b3112;
+      --warning-border: #6e591d;
+      --warning-text: #fce6a7;
+      --danger: #fca5a5;
+      --toast-bg: #1f574b;
+      --toast-text: #e9faf4;
+    }
+
+    html[data-theme="burgundy"] {
+      --bg: #2a1521;
+      --card: #3a1e2e;
+      --input-bg: #311927;
+      --soft: #4d293e;
+      --text: #f9ebf0;
+      --muted: #d9b2c2;
+      --border: #663852;
+      --topbar: #3c192b;
+      --topbar-text: #fceef3;
+      --primary: #be185d;
+      --primary-text: #fdf0f5;
+      --teal: #c2410c;
+      --teal-soft: #4a2315;
+      --teal-border: #7a3820;
+      --teal-text: #ffd6c2;
+      --success: #16a34a;
+      --success-soft: #1f3928;
+      --success-border: #305e40;
+      --success-text: #c2f0d2;
+      --warning: #d97706;
+      --warning-soft: #452c13;
+      --warning-border: #784b1f;
+      --warning-text: #fde2b5;
+      --danger: #fca5a5;
+      --toast-bg: #542840;
+      --toast-text: #fceef3;
+    }
+
+    html[data-theme="sand"] {
+      --bg: #e8d9c0;
+      --card: #f2e6d0;
+      --input-bg: #efe0c5;
+      --soft: #dfcca9;
+      --text: #3b2a1a;
+      --muted: #6b5239;
+      --border: #c9b28a;
+      --topbar: #d9c29c;
+      --topbar-text: #322112;
+      --primary: #b45309;
+      --primary-text: #fef3e2;
+      --teal: #0f766e;
+      --teal-soft: #d2e4da;
+      --teal-border: #9ec0b2;
+      --teal-text: #0f4c45;
+      --success: #15803d;
+      --success-soft: #d4e8d2;
+      --success-border: #9ac49b;
+      --success-text: #144d28;
+      --warning: #a16207;
+      --warning-soft: #ecd8b0;
+      --warning-border: #cda762;
+      --warning-text: #653c06;
+      --danger: #b91c1c;
+      --toast-bg: #4d3520;
+      --toast-text: #f7ebd4;
+    }
+
+    html[data-theme="sky"] {
+      --bg: #d3e4f2;
+      --card: #e1eef8;
+      --input-bg: #d8e7f4;
+      --soft: #c2d9ec;
+      --text: #122e47;
+      --muted: #385c7b;
+      --border: #9fbdd8;
+      --topbar: #b9d3e8;
+      --topbar-text: #102940;
+      --primary: #1d4ed8;
+      --primary-text: #eaf2ff;
+      --teal: #0f766e;
+      --teal-soft: #cae4e1;
+      --teal-border: #8ec1bc;
+      --teal-text: #0c4d47;
+      --success: #15803d;
+      --success-soft: #cbe5d5;
+      --success-border: #8cc2a3;
+      --success-text: #114d28;
+      --warning: #b45309;
+      --warning-soft: #ebd9be;
+      --warning-border: #cfa975;
+      --warning-text: #6b3406;
+      --danger: #b91c1c;
+      --toast-bg: #1a3f61;
+      --toast-text: #e6f2fc;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      padding-bottom: 28px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .topbar {
+      background: var(--topbar);
+      color: var(--topbar-text);
+      padding: 12px 14px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-block { min-width: 0; }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar p {
+      margin: 1px 0 0;
+      font-size: 11px;
+      opacity: 0.84;
+      white-space: nowrap;
+    }
+
+    .swatch-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .swatch-btn {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .swatch-btn.active {
+      transform: scale(1.16);
+      border-color: var(--topbar-text);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    /* Compact 3-tab grid that never clips on small phones */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 10px 12px 4px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .tab {
+      padding: 9px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .wrap {
+      padding: 8px 12px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    .field { margin-bottom: 11px; }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--muted);
+      opacity: 0.78;
+    }
+
+    textarea { min-height: 86px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-primary { background: var(--primary); color: var(--primary-text); }
+    .btn-teal { background: var(--teal); color: var(--primary-text); }
+    .btn-success { background: var(--success); color: var(--primary-text); }
+    .btn-secondary {
+      background: var(--soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--border);
+    }
+    .btn-sm { padding: 8px 10px; font-size: 12.5px; width: auto; }
+    .btn:disabled { opacity: 0.6; }
+
+    .callout {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.55;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .callout.teal { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal-text); }
+    .callout.warn { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning-text); }
+    .callout.ok { background: var(--success-soft); border-color: var(--success-border); color: var(--success-text); }
+
+    /* Exam Top Header + Script & Google Form Link Panel */
+    .exam-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .exam-title-row h2 {
+      margin: 0;
+      flex: 1;
+      min-width: 190px;
+      font-size: 15.5px;
+    }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .forms-panel {
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+
+    .forms-panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal-text);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .script-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .script-box {
+      width: 100%;
+      min-height: 110px;
+      max-height: 200px;
+      margin-top: 6px;
+      direction: ltr;
+      text-align: left;
+      font-family: monospace;
+      font-size: 11.5px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+    }
+
+    .link-box-wrap {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--teal-border);
+    }
+
+    .link-box-wrap label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal-text);
+      margin-bottom: 5px;
+    }
+
+    .link-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .saved-link-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: var(--input-bg);
+    }
+
+    .saved-link-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    .saved-link-url {
+      font-size: 11.5px;
+      color: var(--muted);
+      direction: ltr;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 7px;
+    }
+
+    /* Theme Grid Cards in Settings */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .theme-tile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .theme-tile.active { border-color: var(--primary); }
+
+    .theme-preview-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+    }
+
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      margin-bottom: 9px;
+      background: var(--input-bg);
+    }
+
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .opt {
+      padding: 6px 9px;
+      margin-top: 5px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .opt.correct {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success-text);
+      font-weight: 600;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 5px;
+      margin-top: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .chip-btn {
+      flex: 1;
+      padding: 5px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .gen-action-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .gen-action-row #genBtn {
+      flex: 1;
+    }
+
+    .gen-action-row #stopBtn {
+      width: auto;
+      min-width: 82px;
+      padding: 11px 14px;
+      border-color: var(--danger);
+    }
+
+    .speed-bar {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--teal-border);
+      background: var(--teal-soft);
+      color: var(--teal-text);
+      font-size: 12px;
+    }
+
+    .speed-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--teal);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .fast-options {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .fast-toggle {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fast-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .pill.speed-pill {
+      background: var(--teal-soft);
+      border-color: var(--teal-border);
+      color: var(--teal-text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 14px;
+      right: 14px;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      border: 1px solid var(--border);
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand-block">
+        <h1>صانع امتحانات Gemini</h1>
+        <p>Google Forms • Gemini 4 / AI Ultra</p>
+      </div>
+      <div class="swatch-strip" id="headerSwatches" aria-label="تغيير مظهر التطبيق"></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab active" data-tab="ai" onclick="goTab('ai')">توليد امتحان</button>
+    <button type="button" class="tab" data-tab="forms" onclick="goTab('forms')">Google Forms</button>
+    <button type="button" class="tab" data-tab="settings" onclick="goTab('settings')">الإعدادات</button>
+  </nav>
+
+  <div class="wrap">
+    <!-- ============ TAB 1: Direct Exam Generator + Top Script & Form Link Panel ============ -->
+    <section id="tab-ai">
+      <div id="noKeyWarn" class="callout warn hidden">
+        أضف مفتاح <strong>Gemini API</strong> أولاً من تبويب <strong>الإعدادات</strong> لتشغيل التوليد.
+      </div>
+
+      <div class="card">
+        <h2>إعداد الأسئلة بسرعة عبر Gemini</h2>
+        <p class="sub">توليد متدفق فوري — تظهر الأسئلة مباشرة فور جاهزيتها مع خفض التفكير الزائد وتسريع الدفعات الكبيرة.</p>
+
+        <div class="field">
+          <label for="topicInput">موضوع الامتحان</label>
+          <input id="topicInput" type="text" placeholder="مثال: تاريخ الأردن - الثورة العربية الكبرى 2025" onkeydown="if(event.key==='Enter'){event.preventDefault();generateDirectExam();}" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="countInput">عدد الأسئلة</label>
+            <input id="countInput" type="number" min="1" max="40" value="10" oninput="syncCountChips()" />
+            <div class="chip-row" id="countChips">
+              <button type="button" class="chip-btn" data-count="5" onclick="setQuickCount(5)">5</button>
+              <button type="button" class="chip-btn active" data-count="10" onclick="setQuickCount(10)">10</button>
+              <button type="button" class="chip-btn" data-count="15" onclick="setQuickCount(15)">15</button>
+              <button type="button" class="chip-btn" data-count="20" onclick="setQuickCount(20)">20</button>
+              <button type="button" class="chip-btn" data-count="30" onclick="setQuickCount(30)">30</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="diffSelect">الصعوبة</label>
+            <select id="diffSelect" onchange="saveGeneratorPrefs()">
+              <option value="سهل">سهل</option>
+              <option value="متوسط" selected>متوسط</option>
+              <option value="صعب">صعب</option>
+              <option value="متقدم وتحليلي">متقدم وتحليلي</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="modelSelect">موديل Gemini</label>
+            <select id="modelSelect" onchange="saveGeneratorPrefs()">
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (الأسرع إطلاقاً)</option>
+              <option value="gemini-4-hydrogen" selected>Gemini 4 Hydrogen (سريع + ذكي — موصى به)</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash (سريع / اقتصادي)</option>
+              <option value="gemini-4-neon">Gemini 4 Neon (متوازن — AI Ultra / Pro)</option>
+              <option value="gemini-4-carbon">Gemini 4 Carbon (الأعمق — أبطأ)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="speedSelect">وضع السرعة</label>
+            <select id="speedSelect" onchange="saveGeneratorPrefs()">
+              <option value="fast" selected>أقصى سرعة (تفكير منخفض)</option>
+              <option value="balanced">متوازن (جودة أعلى)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fast-options">
+          <label class="fast-toggle">
+            <span>بدون شرح (أسرع بكثير)</span>
+            <input type="checkbox" id="skipExplainToggle" checked onchange="saveGeneratorPrefs()" />
+          </label>
+          <label class="fast-toggle">
+            <span>دفعات متوازية (11+)</span>
+            <input type="checkbox" id="parallelToggle" checked onchange="saveGeneratorPrefs()" />
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="sourceInput">نص الدرس أو ملاحظات (اختياري)</label>
+          <textarea id="sourceInput" style="min-height:70px;" placeholder="الصق نصاً لبناء الأسئلة منه مباشرة..."></textarea>
+        </div>
+
+        <div class="gen-action-row">
+          <button type="button" id="genBtn" class="btn btn-primary" onclick="generateDirectExam()">
+            توليد الأسئلة الآن
+          </button>
+          <button type="button" id="stopBtn" class="btn btn-danger hidden" onclick="stopGeneration()">
+            إيقاف
+          </button>
+        </div>
+
+        <div id="genProgressBox" class="speed-bar hidden">
+          <div class="speed-bar-top">
+            <span id="genProgressText">جارٍ التحضير...</span>
+            <span id="genTimerText" dir="ltr">0.0s</span>
+          </div>
+          <div class="progress-track">
+            <div id="genProgressFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generated Exam Card with Script Generator RIGHT NEXT TO TITLE -->
+      <div id="resultCard" class="card hidden">
+        <div class="exam-title-row">
+          <h2 id="resTitle"></h2>
+          <button type="button" class="btn btn-teal btn-sm" onclick="generateAndCopyFormScript(true)">
+            توليد سكربت Form
+          </button>
+        </div>
+
+        <div class="meta-line">
+          <span class="pill" id="resCountPill"></span>
+          <span class="pill" id="resModelPill"></span>
+          <span class="pill speed-pill hidden" id="resTimePill"></span>
+        </div>
+
+        <!-- Ready Google Form Converter + Link Slot right at the top! -->
+        <div class="forms-panel">
+          <div class="forms-panel-title">
+            <span>تحويل هذا الامتحان إلى Google Form</span>
+          </div>
+
+          <div class="script-actions">
+            <button type="button" class="btn btn-teal btn-sm" style="width:100%;" onclick="generateAndCopyFormScript(true)">
+              نسخ سكربت جاهز
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="openUrlExternal('https://script.google.com/home/start')">
+              فتح Apps Script
+            </button>
+          </div>
+
+          <button type="button" id="autoCreateBtn" class="btn btn-success btn-sm" style="width:100%;margin-bottom:6px;" onclick="autoCreateFormViaWebApp()">
+            إنشاء Google Form تلقائياً (إن كان لديك رابط Web App)
+          </button>
+
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="toggleScriptPreview()">
+            إظهار / إخفاء كود السكربت الجاهز
+          </button>
+
+          <textarea id="scriptPreviewBox" class="script-box hidden" readonly></textarea>
+
+          <div class="link-box-wrap">
+            <label for="examFormLinkInput">مكان رابط Google Form الجاهز لهذا الامتحان</label>
+            <input id="examFormLinkInput" type="url" dir="ltr" placeholder="الصق رابط forms.gle أو docs.google.com/forms هنا..." />
+            <div class="link-actions">
+              <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="saveCurrentExamLink()">حفظ</button>
+              <button type="button" class="btn btn-teal btn-sm" style="width:100%;" onclick="openCurrentExamLink()">فتح</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="copyCurrentExamLink()">نسخ</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="shareCurrentExamLink()">مشاركة</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="resList"></div>
+
+        <div class="actions-row">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="shareExamText()">مشاركة نص الامتحان</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyExamText()">نسخ الأسئلة والإجابات</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: Saved Google Forms Links + Web App Launcher ============ -->
+    <section id="tab-forms" class="hidden">
+      <div class="card">
+        <h2>روابط امتحانات Google Forms المحفوظة</h2>
+        <p class="sub">أضف أو احفظ أي رابط جوجل فورم للوصول السريع ومشاركته مع الطلاب من داخل التطبيق.</p>
+
+        <div class="field">
+          <label for="newLinkTitle">عنوان الامتحان</label>
+          <input id="newLinkTitle" type="text" placeholder="مثال: امتحان تاريخ الأردن 2025" />
+        </div>
+        <div class="field">
+          <label for="newLinkUrl">رابط Google Form</label>
+          <input id="newLinkUrl" type="url" dir="ltr" placeholder="https://forms.gle/..." />
+        </div>
+        <button type="button" class="btn btn-teal" onclick="addManualFormLink()">حفظ الرابط في التطبيق</button>
+
+        <div id="savedFormsList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>ربط Google Apps Script Web App (اختياري)</h2>
+        <p class="sub">إذا نشرت ملف <strong>Code.gs</strong> كـ Web App، ضع رابطه هنا لتشغيل الإنشاء التلقائي داخل التطبيق.</p>
+
+        <div class="field">
+          <label for="webAppUrlInput">رابط Google Apps Script Web App</label>
+          <input id="webAppUrlInput" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+
+        <div class="script-actions">
+          <button type="button" class="btn btn-teal btn-sm" style="width:100%;" onclick="launchWebApp()">فتح داخل التطبيق</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="saveOnlyUrl()">حفظ الرابط</button>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openUrlExternal('https://script.google.com')">فتح Apps Script</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openUrlExternal('https://aistudio.google.com/api-keys')">مفاتيح AI Studio</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 3: Themes & Settings ============ -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h2>مظهر التطبيق (بدون أبيض أو أسود)</h2>
+        <p class="sub">اختر اللون الذي يناسبك أو فعّل التغيير التلقائي عند كل فتح.</p>
+
+        <div class="theme-grid" id="themeGrid"></div>
+
+        <label class="toggle-row">
+          <span>تغيير اللون تلقائياً عند كل فتح للتطبيق</span>
+          <input type="checkbox" id="autoRotateToggle" onchange="toggleAutoRotate(this.checked)" />
+        </label>
+
+        <div class="actions-row">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="nextTheme()">تبديل للمظهر التالي</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>إعدادات Gemini / Google AI Ultra</h2>
+        <p class="sub">يُحفظ مفتاحك محلياً على جهازك فقط. كمُشترك في Google AI Ultra يمكنك تفعيل رصيد Gemini API الشهري من Google AI Studio والحصول على مفتاح مقيّد لـ Gemini API.</p>
+
+        <div class="field">
+          <label for="apiKeyInput">مفتاح Gemini API</label>
+          <input id="apiKeyInput" type="password" dir="ltr" placeholder="الصق المفتاح هنا" autocomplete="off" />
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="saveApiSettings()">حفظ المفتاح</button>
+
+        <div id="keyStatusBox" class="callout ok hidden" style="margin-top:10px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var LS_KEY = 'GEMINI_API_KEY_LOCAL';
+    var LS_URL = 'GAS_WEBAPP_URL_LOCAL';
+    var LS_THEME = 'APP_THEME_ID';
+    var LS_AUTO_THEME = 'APP_THEME_AUTO';
+    var LS_LAST_EXAM = 'LAST_GENERATED_EXAM_V2';
+    var LS_SAVED_FORMS = 'SAVED_GOOGLE_FORMS_V1';
+    var LS_GEN_PREFS = 'GEN_PREFS_FAST_V1';
+    var lastExam = null;
+    var activeAbortController = null;
+    var genTimerInterval = null;
+    var genStartTime = 0;
+
+    var THEMES = [
+      { id: 'ocean', name: 'أزرق محيطي', swatch: '#173150', accent: '#2563eb', status: '#0B192B', nav: '#10233A', bg: '#10233A', bar: '#143456', barBtn: '#1E4E7C', lightBars: false },
+      { id: 'emerald', name: 'زمردي غابي', swatch: '#163a33', accent: '#059669', status: '#0A1E1A', nav: '#0F2924', bg: '#0F2924', bar: '#12362F', barBtn: '#1C5449', lightBars: false },
+      { id: 'burgundy', name: 'عنّابي دافئ', swatch: '#3a1e2e', accent: '#be185d', status: '#1F0E18', nav: '#2A1521', bg: '#2A1521', bar: '#3C192B', barBtn: '#5E2845', lightBars: false },
+      { id: 'sand', name: 'رملي ذهبي', swatch: '#e8d9c0', accent: '#b45309', status: '#CBB085', nav: '#E8D9C0', bg: '#E8D9C0', bar: '#D9C29C', barBtn: '#C4A87B', lightBars: true },
+      { id: 'sky', name: 'سماوي هادئ', swatch: '#d3e4f2', accent: '#1d4ed8', status: '#A2C3DF', nav: '#D3E4F2', bg: '#D3E4F2', bar: '#B9D3E8', barBtn: '#9CC0DC', lightBars: true }
+    ];
+
+    function init() {
+      buildThemeUI();
+
+      var autoRotate = localStorage.getItem(LS_AUTO_THEME) === '1';
+      document.getElementById('autoRotateToggle').checked = autoRotate;
+
+      var storedTheme = localStorage.getItem(LS_THEME) ||
+        ((window.AndroidBridge && AndroidBridge.getThemeId) ? AndroidBridge.getThemeId() : 'ocean');
+
+      if (autoRotate) {
+        var idx = THEMES.findIndex(function(t) { return t.id === storedTheme; });
+        applyTheme(THEMES[(idx + 1) % THEMES.length].id, false);
+      } else {
+        applyTheme(storedTheme, false);
+      }
+
+      var savedUrl = (window.AndroidBridge && AndroidBridge.getWebAppUrl)
+        ? AndroidBridge.getWebAppUrl()
+        : (localStorage.getItem(LS_URL) || '');
+      if (savedUrl) {
+        document.getElementById('webAppUrlInput').value = savedUrl;
+      }
+
+      loadGeneratorPrefs();
+
+      // Restore last generated exam so returning from Apps Script keeps everything ready
+      try {
+        var rawExam = localStorage.getItem(LS_LAST_EXAM);
+        if (rawExam) {
+          lastExam = JSON.parse(rawExam);
+          renderResult(lastExam);
+        }
+      } catch (e) {}
+
+      renderSavedForms();
+      refreshKeyStatus();
+    }
+
+    function buildThemeUI() {
+      var strip = document.getElementById('headerSwatches');
+      var grid = document.getElementById('themeGrid');
+      strip.innerHTML = '';
+      grid.innerHTML = '';
+
+      THEMES.forEach(function(t) {
+        var sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'swatch-btn';
+        sb.setAttribute('data-theme-btn', t.id);
+        sb.setAttribute('title', t.name);
+        sb.style.background = 'linear-gradient(135deg, ' + t.swatch + ' 50%, ' + t.accent + ' 50%)';
+        sb.addEventListener('click', function() { applyTheme(t.id, true); });
+        strip.appendChild(sb);
+
+        var tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'theme-tile';
+        tile.setAttribute('data-theme-tile', t.id);
+        var dot = document.createElement('span');
+        dot.className = 'theme-preview-dot';
+        dot.style.background = 'linear-gradient(135deg, ' + t.swatch + ' 52%, ' + t.accent + ' 52%)';
+        var label = document.createElement('span');
+        label.textContent = t.name;
+        tile.appendChild(dot);
+        tile.appendChild(label);
+        tile.addEventListener('click', function() { applyTheme(t.id, true); });
+        grid.appendChild(tile);
+      });
+    }
+
+    function applyTheme(themeId, showMsg) {
+      var theme = THEMES.find(function(t) { return t.id === themeId; }) || THEMES[0];
+      document.documentElement.setAttribute('data-theme', theme.id);
+      localStorage.setItem(LS_THEME, theme.id);
+      document.querySelectorAll('[data-theme-btn]').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-theme-btn') === theme.id);
+      });
+      document.querySelectorAll('[data-theme-tile]').forEach(function(t) {
+        t.classList.toggle('active', t.getAttribute('data-theme-tile') === theme.id);
+      });
+      if (window.AndroidBridge && AndroidBridge.applyTheme) {
+        AndroidBridge.applyTheme(theme.id, theme.status, theme.nav, theme.bg, theme.bar, theme.barBtn, theme.lightBars);
+      }
+      if (showMsg) toast('تم تطبيق مظهر: ' + theme.name);
+    }
+
+    function nextTheme() {
+      var cur = localStorage.getItem(LS_THEME) || 'ocean';
+      var idx = THEMES.findIndex(function(t) { return t.id === cur; });
+      applyTheme(THEMES[(idx + 1) % THEMES.length].id, true);
+    }
+
+    function toggleAutoRotate(enabled) {
+      localStorage.setItem(LS_AUTO_THEME, enabled ? '1' : '0');
+      toast(enabled ? 'سيتبدل لون التطبيق تلقائياً عند كل فتح!' : 'تم إيقاف التبديل التلقائي.');
+    }
+
+    function goTab(name) {
+      document.querySelectorAll('.tab').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === name);
+      });
+      ['ai', 'forms', 'settings'].forEach(function(t) {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function refreshKeyStatus() {
+      var key = localStorage.getItem(LS_KEY) || '';
+      document.getElementById('noKeyWarn').classList.toggle('hidden', key.length > 0);
+      var box = document.getElementById('keyStatusBox');
+      if (key.length > 0) {
+        box.textContent = 'تم حفظ مفتاح API على جهازك بنجاح (' + key.slice(0, 4) + '••••' + key.slice(-4) + ').';
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function saveApiSettings() {
+      var key = document.getElementById('apiKeyInput').value.trim();
+      if (key.length < 16) {
+        toast('تأكد من لصق مفتاح Gemini API كامل.');
+        return;
+      }
+      localStorage.setItem(LS_KEY, key);
+      document.getElementById('apiKeyInput').value = '';
+      refreshKeyStatus();
+      toast('تم حفظ مفتاح Gemini API!');
+    }
+
+    function saveOnlyUrl() {
+      var url = document.getElementById('webAppUrlInput').value.trim();
+      if (!url.startsWith('https://')) {
+        toast('يجب أن يبدأ الرابط بـ https://');
+        return;
+      }
+      localStorage.setItem(LS_URL, url);
+      if (window.AndroidBridge && AndroidBridge.saveWebAppUrl) {
+        AndroidBridge.saveWebAppUrl(url);
+      }
+      toast('تم حفظ رابط Web App!');
+    }
+
+    function launchWebApp() {
+      var url = document.getElementById('webAppUrlInput').value.trim();
+      if (!url.startsWith('https://')) {
+        toast('الصق رابط Google Apps Script Web App الصحيح أولاً.');
+        return;
+      }
+      localStorage.setItem(LS_URL, url);
+      if (window.AndroidBridge && AndroidBridge.openWebApp) {
+        AndroidBridge.openWebApp(url);
+      } else {
+        window.location.href = url;
+      }
+    }
+
+    function openUrlExternal(url) {
+      if (window.AndroidBridge && AndroidBridge.openExternal) {
+        AndroidBridge.openExternal(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
+    function formatArabicCount(n) {
+      n = Number(n) || 0;
+      if (n === 1) return 'سؤال واحد';
+      if (n === 2) return 'سؤالان';
+      if (n >= 3 && n <= 10) return n + ' أسئلة';
+      return n + ' سؤالاً';
+    }
+
+    function setQuickCount(n) {
+      document.getElementById('countInput').value = n;
+      syncCountChips();
+      saveGeneratorPrefs();
+    }
+
+    function syncCountChips() {
+      var val = Number(document.getElementById('countInput').value) || 0;
+      document.querySelectorAll('#countChips .chip-btn').forEach(function(b) {
+        b.classList.toggle('active', Number(b.getAttribute('data-count')) === val);
+      });
+    }
+
+    function saveGeneratorPrefs() {
+      try {
+        localStorage.setItem(LS_GEN_PREFS, JSON.stringify({
+          count: Math.max(1, Math.min(40, Number(document.getElementById('countInput').value) || 10)),
+          diff: document.getElementById('diffSelect').value,
+          model: document.getElementById('modelSelect').value,
+          speed: document.getElementById('speedSelect').value,
+          skipExplain: document.getElementById('skipExplainToggle').checked,
+          parallel: document.getElementById('parallelToggle').checked
+        }));
+      } catch (e) {}
+    }
+
+    function loadGeneratorPrefs() {
+      try {
+        var raw = localStorage.getItem(LS_GEN_PREFS);
+        if (!raw) {
+          syncCountChips();
+          return;
+        }
+        var p = JSON.parse(raw);
+        if (p.count) document.getElementById('countInput').value = Math.max(1, Math.min(40, Number(p.count) || 10));
+        if (p.diff) document.getElementById('diffSelect').value = p.diff;
+        if (p.model && document.querySelector('#modelSelect option[value="' + p.model + '"]')) {
+          document.getElementById('modelSelect').value = p.model;
+        }
+        if (p.speed === 'fast' || p.speed === 'balanced') {
+          document.getElementById('speedSelect').value = p.speed;
+        }
+        if (typeof p.skipExplain === 'boolean') {
+          document.getElementById('skipExplainToggle').checked = p.skipExplain;
+        }
+        if (typeof p.parallel === 'boolean') {
+          document.getElementById('parallelToggle').checked = p.parallel;
+        }
+      } catch (e) {}
+      syncCountChips();
+    }
+
+    /* Valid uppercase thinkingLevel enums per Gemini model (never send MINIMAL to Gemini 4 or 3.8 Flash) */
+    function getThinkingConfig(model, speedMode) {
+      if (model === 'gemini-3.5-flash-lite') {
+        return { thinkingLevel: speedMode === 'fast' ? 'MINIMAL' : 'LOW' };
+      }
+      if (model === 'gemini-4-hydrogen' || model === 'gemini-4-neon' || model === 'gemini-4-carbon' || model === 'gemini-3.8-flash') {
+        return { thinkingLevel: speedMode === 'fast' ? 'LOW' : 'MEDIUM' };
+      }
+      return null;
+    }
+
+    function buildBatchSchema(includeMeta, skipExplain) {
+      var qProps = {
+        question: { type: 'STRING' },
+        options: { type: 'ARRAY', items: { type: 'STRING' } },
+        correctIndex: { type: 'INTEGER' }
+      };
+      var qReq = ['question', 'options', 'correctIndex'];
+      if (!skipExplain) {
+        qProps.explanation = { type: 'STRING' };
+        qReq.push('explanation');
+      }
+      var qSchema = {
+        type: 'OBJECT',
+        properties: qProps,
+        required: qReq
+      };
+      var rootProps = {};
+      var rootReq = ['questions'];
+      if (includeMeta) {
+        rootProps.title = { type: 'STRING' };
+        rootProps.description = { type: 'STRING' };
+        rootReq = ['title', 'questions'];
+      }
+      rootProps.questions = { type: 'ARRAY', items: qSchema };
+      return {
+        type: 'OBJECT',
+        properties: rootProps,
+        required: rootReq
+      };
+    }
+
+    function buildBatches(total, parallelEnabled) {
+      if (!parallelEnabled || total <= 10) return [total];
+      var numBatches = total <= 16 ? 2 : (total <= 24 ? 3 : 4);
+      var base = Math.floor(total / numBatches);
+      var rem = total % numBatches;
+      var sizes = [];
+      for (var i = 0; i < numBatches; i++) {
+        sizes.push(base + (i < rem ? 1 : 0));
+      }
+      return sizes;
+    }
+
+    var BATCH_FOCUSES = [
+      'المفاهيم الأساسية والتعريفات والأفكار الرئيسية',
+      'الحقائق والتفاصيل والتواريخ أو القوانين المهمة',
+      'الأسباب والنتائج والعلاقات والمقارنات',
+      'الفهم والاستنتاج والتطبيقات العملية'
+    ];
+
+    function normalizeQuestionKey(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[^\u0600-\u06FFa-z0-9]/g, '');
+    }
+
+    function sanitizeQuestion(q) {
+      if (!q || typeof q !== 'object') return null;
+      var qText = String(q.question || '').trim();
+      var opts = Array.isArray(q.options)
+        ? q.options.map(function(o) { return String(o || '').trim(); }).filter(function(o) { return o.length > 0; })
+        : [];
+      if (!qText || opts.length < 2) return null;
+      var cIdx = Number(q.correctIndex);
+      if (!isFinite(cIdx) || cIdx < 0 || cIdx >= opts.length) cIdx = 0;
+      return {
+        question: qText,
+        options: opts.slice(0, 4),
+        correctIndex: Math.floor(cIdx),
+        explanation: q.explanation ? String(q.explanation).trim() : ''
+      };
+    }
+
+    /* Incremental JSON parser: extracts each question object the instant its closing } streams in */
+    function createStreamQuestionExtractor(onTitle, onQuestion) {
+      var buffer = '';
+      var titleFound = false;
+      var inQuestionsArray = false;
+      var questionsDone = false;
+      var scanPos = 0;
+      var arrayDepth = 0;
+      var objDepth = 0;
+      var objStart = -1;
+      var inString = false;
+      var escaped = false;
+
+      function tryExtractTitle() {
+        if (titleFound || !onTitle) return;
+        var m = buffer.match(/"title"\s*:\s*"((?:\\.|[^"\\])*)"/);
+        if (m) {
+          try {
+            var parsedTitle = JSON.parse('"' + m[1] + '"');
+            if (parsedTitle && parsedTitle.trim()) {
+              titleFound = true;
+              onTitle(parsedTitle.trim());
+            }
+          } catch (e) {}
+        }
+      }
+
+      function locateQuestionsArray() {
+        if (questionsDone) return false;
+        var m = /"questions"\s*:\s*\[/.exec(buffer);
+        if (!m) return false;
+        inQuestionsArray = true;
+        arrayDepth = 1;
+        objDepth = 0;
+        objStart = -1;
+        inString = false;
+        escaped = false;
+        scanPos = m.index + m[0].length;
+        return true;
+      }
+
+      return {
+        push: function(chunk) {
+          if (!chunk) return;
+          buffer += chunk;
+          tryExtractTitle();
+          if (questionsDone) return;
+          if (!inQuestionsArray && !locateQuestionsArray()) return;
+
+          while (scanPos < buffer.length) {
+            var ch = buffer.charAt(scanPos);
+            if (inString) {
+              if (escaped) {
+                escaped = false;
+              } else if (ch === '\\') {
+                escaped = true;
+              } else if (ch === '"') {
+                inString = false;
+              }
+              scanPos++;
+              continue;
+            }
+            if (ch === '"') {
+              inString = true;
+            } else if (ch === '{') {
+              if (arrayDepth === 1 && objDepth === 0) {
+                objStart = scanPos;
+              }
+              objDepth++;
+            } else if (ch === '}') {
+              if (objDepth > 0) {
+                objDepth--;
+                if (arrayDepth === 1 && objDepth === 0 && objStart !== -1) {
+                  var rawObj = buffer.slice(objStart, scanPos + 1);
+                  objStart = -1;
+                  try {
+                    var parsed = JSON.parse(rawObj);
+                    if (onQuestion) onQuestion(parsed);
+                  } catch (e) {}
+                }
+              }
+            } else if (ch === '[') {
+              if (objDepth === 0) arrayDepth++;
+            } else if (ch === ']') {
+              if (objDepth === 0) {
+                arrayDepth--;
+                if (arrayDepth === 0) {
+                  inQuestionsArray = false;
+                  questionsDone = true;
+                  scanPos++;
+                  return;
+                }
+              }
+            }
+            scanPos++;
+          }
+        },
+        getBuffer: function() { return buffer; }
+      };
+    }
+
+    function extractNonThoughtText(data) {
+      var cands = data && data.candidates;
+      if (!cands || !cands[0] || !cands[0].content || !Array.isArray(cands[0].content.parts)) return '';
+      return cands[0].content.parts
+        .filter(function(p) { return p && !p.thought && typeof p.text === 'string'; })
+        .map(function(p) { return p.text; })
+        .join('');
+    }
+
+    function parseFallbackJson(rawText) {
+      var clean = String(rawText || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+      try {
+        return JSON.parse(clean);
+      } catch (e) {
+        var firstBrace = clean.indexOf('{');
+        var lastBrace = clean.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          return JSON.parse(clean.slice(firstBrace, lastBrace + 1));
+        }
+        throw e;
+      }
+    }
+
+    function startGenTimer() {
+      stopGenTimer();
+      genStartTime = Date.now();
+      document.getElementById('genTimerText').textContent = '0.0s';
+      genTimerInterval = setInterval(function() {
+        var elapsed = ((Date.now() - genStartTime) / 1000).toFixed(1);
+        document.getElementById('genTimerText').textContent = elapsed + 's';
+      }, 100);
+    }
+
+    function stopGenTimer() {
+      if (genTimerInterval) {
+        clearInterval(genTimerInterval);
+        genTimerInterval = null;
+      }
+    }
+
+    function stopGeneration() {
+      if (activeAbortController) {
+        try { activeAbortController.abort(); } catch (e) {}
+      }
+    }
+
+    function buildBatchPrompt(opts) {
+      var focusLine = opts.totalBatches > 1
+        ? '\nهذا هو الجزء ' + (opts.batchIndex + 1) + ' من ' + opts.totalBatches + '. ركّز تحديداً على: ' + BATCH_FOCUSES[opts.batchIndex % BATCH_FOCUSES.length] + ' دون تكرار أسئلة الأجزاء الأخرى.'
+        : '';
+      var schemaLine = opts.skipExplain
+        ? (opts.includeMeta
+            ? 'أرجع JSON فقط بالحقول: title, description, questions ([{question, options (4 خيارات قصيرة وواضحة), correctIndex (0-3)}]). بدون شرح.'
+            : 'أرجع JSON فقط بالحقل: questions ([{question, options (4 خيارات قصيرة وواضحة), correctIndex (0-3)}]). بدون شرح.')
+        : (opts.includeMeta
+            ? 'أرجع JSON فقط بالحقول: title, description, questions ([{question, options (4 خيارات), correctIndex (0-3), explanation (سطر واحد مختصر)}]).'
+            : 'أرجع JSON فقط بالحقل: questions ([{question, options (4 خيارات), correctIndex (0-3), explanation (سطر واحد مختصر)}]).');
+
+      return schemaLine + '\n' +
+        'الموضوع: ' + (opts.topic || 'مقتبس من النص') + '\n' +
+        'عدد الأسئلة المطلوب في هذا الرد: ' + opts.batchSize + '\n' +
+        'الصعوبة: ' + opts.diff + focusLine +
+        (opts.source ? '\nالنص:\n' + opts.source.slice(0, 12000) : '');
+    }
+
+    function callGeminiBatch(params, signal, state) {
+      var genConfig = {
+        temperature: 0.3,
+        responseMimeType: 'application/json'
+      };
+      if (!state.disableSchema) {
+        genConfig.responseSchema = buildBatchSchema(params.includeMeta, params.skipExplain);
+      }
+      if (!state.disableThinking) {
+        var tc = getThinkingConfig(params.model, params.speed);
+        if (tc) genConfig.thinkingConfig = tc;
+      }
+
+      var payload = JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: 'أنت صانع أسئلة اختيار من متعدد عربي فائق السرعة والدقة. التزم بالعدد المطلوب وقدم إجابات علمية صحيحة وواضحة ومختصرة دون حشو.' }]
+        },
+        contents: [{ parts: [{ text: params.prompt }] }],
+        generationConfig: genConfig
+      });
+
+      var useStream = !state.disableStream;
+      var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+        encodeURIComponent(params.model) + (useStream ? ':streamGenerateContent?alt=sse' : ':generateContent');
+
+      return fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': params.key
+        },
+        body: payload,
+        signal: signal
+      }).then(function(res) {
+        if (!res.ok) {
+          return res.text().then(function(errBody) {
+            var errMsg = 'HTTP ' + res.status;
+            try {
+              var errJson = JSON.parse(errBody);
+              if (errJson.error && errJson.error.message) errMsg = errJson.error.message;
+            } catch (e) {}
+
+            // Graceful one-time compatibility retries if a model rejects an optional speed knob
+            var lower = errMsg.toLowerCase();
+            if (res.status === 400 && !state.disableThinking && (lower.indexOf('thinking') !== -1)) {
+              state.disableThinking = true;
+              return callGeminiBatch(params, signal, state);
+            }
+            if (res.status === 400 && !state.disableSchema && (lower.indexOf('schema') !== -1)) {
+              state.disableSchema = true;
+              return callGeminiBatch(params, signal, state);
+            }
+            if (useStream && (res.status === 400 || res.status === 404) && lower.indexOf('stream') !== -1) {
+              state.disableStream = true;
+              return callGeminiBatch(params, signal, state);
+            }
+            if ((res.status === 429 || res.status === 503) && !state.retriedTransient) {
+              state.retriedTransient = true;
+              return new Promise(function(resolve) { setTimeout(resolve, 650); }).then(function() {
+                if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+                return callGeminiBatch(params, signal, state);
+              });
+            }
+            throw new Error(errMsg);
+          });
+        }
+
+        // Non-streaming fallback if WebView lacks ReadableStream reader
+        if (!useStream || !res.body || !res.body.getReader) {
+          return res.json().then(function(data) {
+            var text = extractNonThoughtText(data);
+            var parsed = parseFallbackJson(text);
+            if (parsed.title && params.onTitle) params.onTitle(String(parsed.title).trim());
+            if (parsed.description && params.onDescription) params.onDescription(String(parsed.description).trim());
+            (parsed.questions || []).forEach(function(q) {
+              if (params.onQuestion) params.onQuestion(q);
+            });
+            return { receivedCount: (parsed.questions || []).length };
+          });
+        }
+
+        // Live SSE streaming
+        var emittedHere = 0;
+        var extractor = createStreamQuestionExtractor(
+          params.onTitle,
+          function(q) {
+            emittedHere++;
+            if (params.onQuestion) params.onQuestion(q);
+          }
+        );
+
+        var reader = res.body.getReader();
+        var decoder = new TextDecoder('utf-8');
+        var ssePending = '';
+
+        function processSseBlock(line) {
+          var trimmed = line.trim();
+          if (!trimmed || trimmed.indexOf('data:') !== 0) return;
+          var jsonStr = trimmed.slice(5).trim();
+          if (!jsonStr || jsonStr === '[DONE]') return;
+          try {
+            var data = JSON.parse(jsonStr);
+            var chunkText = extractNonThoughtText(data);
+            if (chunkText) extractor.push(chunkText);
+          } catch (e) {}
+        }
+
+        function pump() {
+          return reader.read().then(function(step) {
+            if (step.done) {
+              ssePending += decoder.decode();
+              if (ssePending.trim()) {
+                ssePending.split(/\r?\n/).forEach(processSseBlock);
+              }
+              // Safety pass in case SSE returned valid JSON array without triggering incrementally
+              if (emittedHere === 0 && extractor.getBuffer().trim()) {
+                try {
+                  var parsed = parseFallbackJson(extractor.getBuffer());
+                  if (parsed.title && params.onTitle) params.onTitle(String(parsed.title).trim());
+                  if (parsed.description && params.onDescription) params.onDescription(String(parsed.description).trim());
+                  (parsed.questions || []).forEach(function(q) {
+                    emittedHere++;
+                    if (params.onQuestion) params.onQuestion(q);
+                  });
+                } catch (e) {}
+              } else if (params.onDescription) {
+                try {
+                  var full = parseFallbackJson(extractor.getBuffer());
+                  if (full && full.description) params.onDescription(String(full.description).trim());
+                } catch (e) {}
+              }
+              return { receivedCount: emittedHere };
+            }
+
+            ssePending += decoder.decode(step.value, { stream: true });
+            var lines = ssePending.split(/\r?\n/);
+            ssePending = lines.pop() || '';
+            for (var i = 0; i < lines.length; i++) {
+              processSseBlock(lines[i]);
+            }
+            return pump();
+          });
+        }
+
+        return pump();
+      });
+    }
+
+    function generateDirectExam() {
+      var key = localStorage.getItem(LS_KEY) || '';
+      if (!key) {
+        toast('أضف مفتاح Gemini API من تبويب الإعدادات أولاً.');
+        goTab('settings');
+        return;
+      }
+      var topic = document.getElementById('topicInput').value.trim();
+      var source = document.getElementById('sourceInput').value.trim();
+      if (!topic && !source) {
+        toast('اكتب موضوع الامتحان أو الصق نص الدرس.');
+        return;
+      }
+
+      saveGeneratorPrefs();
+      if (activeAbortController) stopGeneration();
+
+      var count = Math.max(1, Math.min(40, Number(document.getElementById('countInput').value) || 10));
+      var diff = document.getElementById('diffSelect').value;
+      var model = document.getElementById('modelSelect').value;
+      var speed = document.getElementById('speedSelect').value;
+      var skipExplain = document.getElementById('skipExplainToggle').checked;
+      var parallel = document.getElementById('parallelToggle').checked;
+
+      var batches = buildBatches(count, parallel);
+      var btn = document.getElementById('genBtn');
+      var stopBtn = document.getElementById('stopBtn');
+      var progressBox = document.getElementById('genProgressBox');
+      var progressText = document.getElementById('genProgressText');
+      var progressFill = document.getElementById('genProgressFill');
+      var resTimePill = document.getElementById('resTimePill');
+
+      activeAbortController = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var signal = activeAbortController ? activeAbortController.signal : undefined;
+
+      btn.disabled = true;
+      btn.textContent = batches.length > 1
+        ? ('جارٍ التوليد المتوازي (' + batches.length + ' دفعات)...')
+        : 'جارٍ التوليد المتدفق...';
+      stopBtn.classList.remove('hidden');
+      progressBox.classList.remove('hidden');
+      progressFill.style.width = '5%';
+      progressText.textContent = 'بانتظار أول سؤال (0 / ' + count + ')...';
+      startGenTimer();
+
+      // Prepare result card immediately for live streaming output
+      var liveExam = {
+        title: topic || 'امتحان سريع',
+        description: '',
+        model: model,
+        formUrl: '',
+        elapsedSec: null,
+        questions: []
+      };
+      var seenKeys = Object.create(null);
+      var scrolledOnce = false;
+
+      lastExam = liveExam;
+      document.getElementById('resultCard').classList.remove('hidden');
+      document.getElementById('resTitle').textContent = liveExam.title;
+      document.getElementById('resCountPill').textContent = '0 / ' + count;
+      document.getElementById('resModelPill').textContent = model;
+      resTimePill.classList.add('hidden');
+      document.getElementById('examFormLinkInput').value = '';
+      document.getElementById('scriptPreviewBox').value = '';
+      document.getElementById('resList').innerHTML = '';
+
+      function handleTitle(t) {
+        if (!t) return;
+        liveExam.title = t;
+        document.getElementById('resTitle').textContent = t;
+      }
+
+      function handleDescription(d) {
+        if (!d) return;
+        liveExam.description = d;
+      }
+
+      function handleQuestion(rawQ) {
+        if (liveExam.questions.length >= count) return;
+        var q = sanitizeQuestion(rawQ);
+        if (!q) return;
+        var norm = normalizeQuestionKey(q.question);
+        if (norm && seenKeys[norm]) return;
+        if (norm) seenKeys[norm] = true;
+
+        var idx = liveExam.questions.length;
+        liveExam.questions.push(q);
+        appendQuestionNode(q, idx);
+
+        var done = liveExam.questions.length;
+        var pct = Math.min(100, Math.round((done / count) * 100));
+        progressFill.style.width = Math.max(8, pct) + '%';
+        progressText.textContent = 'تم تجهيز ' + done + ' / ' + count + ' سؤال...';
+        document.getElementById('resCountPill').textContent = done + ' / ' + count;
+
+        if (!scrolledOnce && done === 1) {
+          scrolledOnce = true;
+          document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      var sharedState = { disableThinking: false, disableSchema: false, disableStream: false };
+      var promises = batches.map(function(batchSize, idx) {
+        var includeMeta = (idx === 0);
+        return callGeminiBatch({
+          key: key,
+          model: model,
+          speed: speed,
+          skipExplain: skipExplain,
+          includeMeta: includeMeta,
+          prompt: buildBatchPrompt({
+            topic: topic,
+            source: source,
+            diff: diff,
+            batchSize: batchSize,
+            batchIndex: idx,
+            totalBatches: batches.length,
+            skipExplain: skipExplain,
+            includeMeta: includeMeta
+          }),
+          onTitle: includeMeta ? handleTitle : null,
+          onDescription: includeMeta ? handleDescription : null,
+          onQuestion: handleQuestion
+        }, signal, Object.assign({}, sharedState));
+      });
+
+      var abortedByUser = false;
+      Promise.all(promises.map(function(p) {
+        return p.catch(function(err) {
+          if (err && err.name === 'AbortError') {
+            abortedByUser = true;
+            return { error: null };
+          }
+          return { error: err };
+        });
+      }))
+      .then(function(results) {
+        var elapsed = ((Date.now() - genStartTime) / 1000).toFixed(1);
+        var errors = results.filter(function(r) { return r && r.error; }).map(function(r) { return r.error; });
+
+        if (liveExam.questions.length > 0) {
+          liveExam.elapsedSec = elapsed;
+          lastExam = liveExam;
+          localStorage.setItem(LS_LAST_EXAM, JSON.stringify(liveExam));
+          document.getElementById('resCountPill').textContent = formatArabicCount(liveExam.questions.length);
+          resTimePill.textContent = '⚡ ' + elapsed + ' ث';
+          resTimePill.classList.remove('hidden');
+
+          var previewBox = document.getElementById('scriptPreviewBox');
+          if (!previewBox.classList.contains('hidden')) {
+            previewBox.value = buildGoogleFormScript(liveExam);
+          }
+
+          if (abortedByUser) {
+            toast('تم الإيقاف — حُفظ ' + formatArabicCount(liveExam.questions.length) + ' جاهزة.');
+          } else if (errors.length > 0) {
+            toast('تم تجهيز ' + formatArabicCount(liveExam.questions.length) + ' (تعذّرت إحدى الدفعات: ' + (errors[0].message || errors[0]) + ')');
+          } else {
+            toast('جاهز خلال ' + elapsed + ' ثانية!');
+          }
+        } else {
+          document.getElementById('resultCard').classList.add('hidden');
+          if (abortedByUser) {
+            toast('تم إيقاف التوليد.');
+          } else if (errors.length > 0) {
+            toast('خطأ: ' + (errors[0].message || errors[0]));
+          } else {
+            toast('لم تصل أسئلة، جرّب مرة أخرى.');
+          }
+        }
+      })
+      .finally(function() {
+        stopGenTimer();
+        activeAbortController = null;
+        btn.disabled = false;
+        btn.textContent = 'توليد الأسئلة الآن';
+        stopBtn.classList.add('hidden');
+        progressBox.classList.add('hidden');
+        progressFill.style.width = '0%';
+      });
+    }
+
+    function appendQuestionNode(q, idx) {
+      var list = document.getElementById('resList');
+      var div = document.createElement('div');
+      div.className = 'q-item';
+
+      var h = document.createElement('div');
+      h.className = 'q-head';
+      h.textContent = 'سؤال ' + (idx + 1);
+      div.appendChild(h);
+
+      var qt = document.createElement('div');
+      qt.style.fontWeight = '600';
+      qt.textContent = q.question || '';
+      div.appendChild(qt);
+
+      (q.options || []).forEach(function(opt, oIdx) {
+        var o = document.createElement('div');
+        o.className = 'opt' + (oIdx === Number(q.correctIndex) ? ' correct' : '');
+        o.textContent = (oIdx === Number(q.correctIndex) ? '✓ ' : '') + opt;
+        div.appendChild(o);
+      });
+
+      list.appendChild(div);
+    }
+
+    function renderResult(exam) {
+      if (!exam) return;
+      document.getElementById('resultCard').classList.remove('hidden');
+      document.getElementById('resTitle').textContent = exam.title || 'امتحان';
+      var qCount = Array.isArray(exam.questions) ? exam.questions.length : 0;
+      document.getElementById('resCountPill').textContent = formatArabicCount(qCount);
+      document.getElementById('resModelPill').textContent = exam.model || 'Gemini';
+
+      var resTimePill = document.getElementById('resTimePill');
+      if (exam.elapsedSec) {
+        resTimePill.textContent = '⚡ ' + exam.elapsedSec + ' ث';
+        resTimePill.classList.remove('hidden');
+      } else {
+        resTimePill.classList.add('hidden');
+      }
+
+      document.getElementById('examFormLinkInput').value = exam.formUrl || '';
+      var previewBox = document.getElementById('scriptPreviewBox');
+      previewBox.value = previewBox.classList.contains('hidden') ? '' : buildGoogleFormScript(exam);
+
+      var list = document.getElementById('resList');
+      list.innerHTML = '';
+      (exam.questions || []).forEach(function(q, idx) {
+        appendQuestionNode(q, idx);
+      });
+    }
+
+    /* ====== ONE-SHOT GOOGLE APPS SCRIPT GENERATOR FOR THE GENERATED EXAM ====== */
+    function buildGoogleFormScript(exam) {
+      var safeExam = {
+        title: String(exam.title || 'امتحان إلكتروني'),
+        description: String(exam.description || ''),
+        questions: (exam.questions || []).map(function(q) {
+          return {
+            question: String(q.question || ''),
+            options: Array.isArray(q.options) ? q.options.map(String) : [],
+            correctIndex: Number(q.correctIndex) || 0,
+            explanation: String(q.explanation || ''),
+            points: Number(q.points) || 2
+          };
+        })
+      };
+      var jsonLiteral = JSON.stringify(safeExam, null, 2);
+
+      return [
+        'function createExamForm() {',
+        '  var exam = ' + jsonLiteral + ';',
+        '',
+        '  var form = FormApp.create(exam.title);',
+        '  form.setIsQuiz(true);',
+        '  if (exam.description) form.setDescription(exam.description);',
+        '  form.setProgressBar(true);',
+        '  form.setShowLinkToRespondAgain(false);',
+        '  form.setConfirmationMessage("شكراً لك! تم استلام إجاباتك بنجاح.");',
+        '',
+        '  // بيانات الطالب',
+        '  form.addTextItem().setTitle("الاسم الرباعي للطالب").setRequired(true);',
+        '  form.addPageBreakItem().setTitle("أسئلة الامتحان");',
+        '',
+        '  exam.questions.forEach(function(q) {',
+        '    if (!q.question || !q.options || q.options.length < 2) return;',
+        '    var item = form.addMultipleChoiceItem();',
+        '    item.setTitle(q.question).setRequired(true).setPoints(q.points || 2);',
+        '    var choices = q.options.map(function(opt, idx) {',
+        '      return item.createChoice(opt, idx === q.correctIndex);',
+        '    });',
+        '    item.setChoices(choices);',
+        '    if (q.explanation) {',
+        '      var fb = FormApp.createFeedback().setText(q.explanation).build();',
+        '      item.setFeedbackForCorrect(fb);',
+        '      item.setFeedbackForIncorrect(fb);',
+        '    }',
+        '  });',
+        '',
+        '  var ss = SpreadsheetApp.create("نتائج - " + exam.title);',
+        '  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());',
+        '',
+        '  var studentUrl = form.getPublishedUrl();',
+        '  try { studentUrl = form.shortenFormUrl(studentUrl); } catch (e) {}',
+        '',
+        '  Logger.log("===== رابط الطلاب =====");',
+        '  Logger.log(studentUrl);',
+        '  Logger.log("===== رابط التعديل =====");',
+        '  Logger.log(form.getEditUrl());',
+        '  Logger.log("===== جدول النتائج =====");',
+        '  Logger.log(ss.getUrl());',
+        '}'
+      ].join('\n');
+    }
+
+    function generateAndCopyFormScript(reveal) {
+      if (!lastExam || !Array.isArray(lastExam.questions) || !lastExam.questions.length) {
+        toast('ولّد امتحاناً أولاً!');
+        return;
+      }
+      var code = buildGoogleFormScript(lastExam);
+      var box = document.getElementById('scriptPreviewBox');
+      box.value = code;
+      if (reveal) box.classList.remove('hidden');
+
+      copyRawText(code, 'تم توليد ونسخ سكربت Google Form! الصقه في script.google.com وشغّله.');
+    }
+
+    function toggleScriptPreview() {
+      var box = document.getElementById('scriptPreviewBox');
+      if (!box.value && lastExam) box.value = buildGoogleFormScript(lastExam);
+      box.classList.toggle('hidden');
+    }
+
+    function autoCreateFormViaWebApp() {
+      if (!lastExam || !lastExam.questions || !lastExam.questions.length) {
+        toast('ولّد امتحاناً أولاً!');
+        return;
+      }
+      var webAppUrl = (document.getElementById('webAppUrlInput').value || localStorage.getItem(LS_URL) || '').trim();
+      if (!webAppUrl.startsWith('https://')) {
+        toast('ضع رابط Apps Script Web App في تبويب Google Forms، أو اضغط "نسخ سكربت جاهز".');
+        return;
+      }
+      var btn = document.getElementById('autoCreateBtn');
+      btn.disabled = true;
+      btn.textContent = 'جارٍ إنشاء Google Form...';
+
+      var payload = {
+        action: 'createForm',
+        exam: {
+          title: lastExam.title,
+          description: lastExam.description || '',
+          model: lastExam.model || '',
+          questions: (lastExam.questions || []).map(function(q) {
+            return {
+              type: 'MULTIPLE_CHOICE',
+              question: q.question,
+              options: q.options || [],
+              correctIndices: [Number(q.correctIndex) || 0],
+              explanation: q.explanation || '',
+              points: 2
+            };
+          })
+        },
+        settings: {
+          includeStudentName: true,
+          createResponseSheet: true,
+          progressBar: true
+        }
+      };
+
+      fetch(webAppUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (!data || !data.ok || !data.result) {
+          throw new Error((data && data.error) || 'تأكد من نشر Code.gs المحدّث كـ Web App.');
+        }
+        var url = data.result.shortUrl || data.result.publishedUrl;
+        document.getElementById('examFormLinkInput').value = url;
+        saveCurrentExamLink(true);
+        toast('تم إنشاء Google Form وحفظ رابطه تلقائياً!');
+      })
+      .catch(function() {
+        toast('تعذر الإنشاء التلقائي — استخدم زر "نسخ سكربت جاهز" ثم افتح Apps Script.');
+      })
+      .finally(function() {
+        btn.disabled = false;
+        btn.textContent = 'إنشاء Google Form تلقائياً (إن كان لديك رابط Web App)';
+      });
+    }
+
+    /* ====== PER-EXAM & SAVED GOOGLE FORM LINKS VAULT ====== */
+    function getSavedForms() {
+      try {
+        var list = JSON.parse(localStorage.getItem(LS_SAVED_FORMS) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
+    }
+
+    function saveFormsList(list) {
+      localStorage.setItem(LS_SAVED_FORMS, JSON.stringify(list));
+      renderSavedForms();
+    }
+
+    function saveCurrentExamLink(silent) {
+      var url = document.getElementById('examFormLinkInput').value.trim();
+      if (!url.startsWith('https://')) {
+        toast('الصق رابط Google Form صحيح يبدأ بـ https://');
+        return;
+      }
+      if (lastExam) {
+        lastExam.formUrl = url;
+        localStorage.setItem(LS_LAST_EXAM, JSON.stringify(lastExam));
+      }
+      var title = (lastExam && lastExam.title) || 'امتحان Google Form';
+      var list = getSavedForms().filter(function(item) { return item.url !== url; });
+      list.unshift({
+        id: String(Date.now()),
+        title: title,
+        url: url,
+        createdAt: new Date().toISOString()
+      });
+      saveFormsList(list.slice(0, 40));
+      if (!silent) toast('تم حفظ رابط Google Form مع الامتحان وفي سجل الروابط!');
+    }
+
+    function openCurrentExamLink() {
+      var url = document.getElementById('examFormLinkInput').value.trim();
+      if (!url.startsWith('https://')) {
+        toast('الصق رابط Google Form أولاً.');
+        return;
+      }
+      openUrlExternal(url);
+    }
+
+    function copyCurrentExamLink() {
+      var url = document.getElementById('examFormLinkInput').value.trim();
+      if (!url) { toast('لا يوجد رابط بعد.'); return; }
+      copyRawText(url, 'تم نسخ رابط Google Form!');
+    }
+
+    function shareCurrentExamLink() {
+      var url = document.getElementById('examFormLinkInput').value.trim();
+      if (!url) { toast('الصق رابط Google Form أولاً.'); return; }
+      var title = (lastExam && lastExam.title) || 'امتحان إلكتروني';
+      var text = title + '\nرابط الاختبار:\n' + url;
+      if (window.AndroidBridge && AndroidBridge.shareText) {
+        AndroidBridge.shareText(title, text);
+      } else {
+        copyRawText(text, 'تم نسخ الرابط للمشاركة!');
+      }
+    }
+
+    function addManualFormLink() {
+      var title = document.getElementById('newLinkTitle').value.trim() || 'امتحان Google Form';
+      var url = document.getElementById('newLinkUrl').value.trim();
+      if (!url.startsWith('https://')) {
+        toast('أدخل رابطاً يبدأ بـ https://');
+        return;
+      }
+      var list = getSavedForms().filter(function(item) { return item.url !== url; });
+      list.unshift({ id: String(Date.now()), title: title, url: url, createdAt: new Date().toISOString() });
+      saveFormsList(list.slice(0, 40));
+      document.getElementById('newLinkTitle').value = '';
+      document.getElementById('newLinkUrl').value = '';
+      toast('تم حفظ الرابط في التطبيق!');
+    }
+
+    function renderSavedForms() {
+      var box = document.getElementById('savedFormsList');
+      var list = getSavedForms();
+      box.innerHTML = '';
+      if (!list.length) {
+        var empty = document.createElement('div');
+        empty.className = 'sub';
+        empty.style.textAlign = 'center';
+        empty.textContent = 'لا توجد روابط محفوظة بعد.';
+        box.appendChild(empty);
+        return;
+      }
+      list.forEach(function(item) {
+        var card = document.createElement('div');
+        card.className = 'saved-link-item';
+
+        var t = document.createElement('div');
+        t.className = 'saved-link-title';
+        t.textContent = item.title;
+
+        var u = document.createElement('div');
+        u.className = 'saved-link-url';
+        u.textContent = item.url;
+
+        var acts = document.createElement('div');
+        acts.className = 'link-actions';
+
+        var bOpen = makeMiniBtn('فتح', 'btn-teal', function() { openUrlExternal(item.url); });
+        var bCopy = makeMiniBtn('نسخ', 'btn-secondary', function() { copyRawText(item.url, 'تم نسخ الرابط!'); });
+        var bShare = makeMiniBtn('مشاركة', 'btn-secondary', function() {
+          var txt = item.title + '\n' + item.url;
+          if (window.AndroidBridge && AndroidBridge.shareText) AndroidBridge.shareText(item.title, txt);
+          else copyRawText(txt, 'تم النسخ للمشاركة!');
+        });
+        var bDel = makeMiniBtn('حذف', 'btn-danger', function() {
+          saveFormsList(getSavedForms().filter(function(x) { return x.id !== item.id; }));
+        });
+
+        acts.appendChild(bOpen);
+        acts.appendChild(bCopy);
+        acts.appendChild(bShare);
+        acts.appendChild(bDel);
+
+        card.appendChild(t);
+        card.appendChild(u);
+        card.appendChild(acts);
+        box.appendChild(card);
+      });
+    }
+
+    function makeMiniBtn(label, cls, onClick) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ' + cls + ' btn-sm';
+      b.style.width = '100%';
+      b.textContent = label;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    function formatExamText() {
+      if (!lastExam) return '';
+      var lines = [lastExam.title || 'امتحان'];
+      if (lastExam.formUrl) lines.push('رابط Google Form: ' + lastExam.formUrl);
+      lines.push('');
+      (lastExam.questions || []).forEach(function(q, i) {
+        lines.push((i + 1) + ') ' + (q.question || ''));
+        (q.options || []).forEach(function(o, j) {
+          var mark = j === Number(q.correctIndex) ? ' [الصحيحة]' : '';
+          lines.push('   - ' + o + mark);
+        });
+        if (q.explanation) lines.push('   الشرح: ' + q.explanation);
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+
+    function copyRawText(text, msg) {
+      if (!text) return;
+      if (window.AndroidBridge && AndroidBridge.copyText) {
+        AndroidBridge.copyText(text, msg || 'تم النسخ!');
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function() { toast(msg || 'تم النسخ!'); });
+      } else {
+        toast(msg || 'تم النسخ!');
+      }
+    }
+
+    function copyExamText() {
+      copyRawText(formatExamText(), 'تم نسخ الامتحان!');
+    }
+
+    function shareExamText() {
+      var text = formatExamText();
+      if (!text) return;
+      if (window.AndroidBridge && AndroidBridge.shareText) {
+        AndroidBridge.shareText((lastExam && lastExam.title) || 'امتحان', text);
+      } else {
+        copyExamText();
+      }
+    }
+
+    var toastTimer = null;
+    function toast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.remove('show'); }, 3200);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
